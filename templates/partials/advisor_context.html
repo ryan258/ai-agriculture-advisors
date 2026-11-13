@@ -1,5 +1,5 @@
 {% if advisor_context %}
-<details class="card advisor-context">
+<details class="card advisor-context" data-run-disclosure="advisors">
     <summary>{{ advisor_context.panel.label }} panel · Advisor definitions used</summary>
     <p class="field-hint">These instructions were captured when the result was generated.</p>
     {% for advisor in advisor_context.advisors %}

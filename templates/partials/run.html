@@ -1,20 +1,26 @@
-<div class="run-frame" data-run-id="{{ run.id }}" data-run-state="{{ run.status }}" data-completed="{{ run.completed | default(0) }}"
-    {% if run.status in ['queued', 'running'] %}hx-get="/runs/{{ run.id }}" hx-trigger="every 2s" hx-target="#response" hx-swap="innerHTML"{% endif %}>
+{% from "macros/brand.html" import glyph %}
+{% set active = run.status in ['queued', 'running'] %}
+{% set pause_requested = run.pause_requested | default(false) %}
+<div class="run-frame" data-run-id="{{ run.id }}" data-run-state="{{ run.status }}" data-completed="{{ run.completed | default(0) }}" data-pause-requested="{{ 'true' if pause_requested else 'false' }}">
     <section class="card">
-        <h2>Working run: {{ run.status }}</h2>
+        <h2 data-run-heading tabindex="-1">Working run: <span data-run-state-label>{{ 'pause requested' if pause_requested else run.status }}</span></h2>
         <p>{{ run.state.query }}</p>
-        <p class="field-hint">{{ run.state.execution_receipts | default([]) | length }} provider attempts recorded; initial plan {{ run.state.planned_calls }} calls before fallback. Checkpoints are stored locally. A provider may still be finishing the current call when you choose Pause.</p>
-        {% if run.error %}<p class="error-message">{{ run.error }}</p>{% endif %}
-        {% if run.status in ['queued', 'running'] %}
-        <form hx-post="/runs/{{ run.id }}/pause" hx-target="#response" hx-swap="innerHTML"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="outline">Pause after current call</button></form>
-        {% elif run.status != 'complete' %}
-        <form hx-post="/runs/{{ run.id }}/resume" hx-target="#response" hx-swap="innerHTML" hx-sync="this:drop">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            {% if run.ambiguous %}<label class="check-row"><input type="checkbox" name="acknowledge" value="true" required> I understand an interrupted call may already have completed remotely; retry can repeat provider work.</label>{% endif %}
-            <button type="submit" data-retry-at="{{ run.state.retry_at | default(0) }}" data-status-id="run-retry-{{ run.id }}" data-countdown-id="run-countdown-{{ run.id }}" {% if run.retry_wait %}disabled data-waiting="true"{% endif %}>Resume unfinished work</button>
-        </form>
-        <p id="run-retry-{{ run.id }}" class="field-hint" role="status">{% if run.retry_wait %}A provider minimum wait is active. Completed work is kept.{% endif %}</p><p id="run-countdown-{{ run.id }}" class="field-hint" aria-hidden="true"></p>
-        {% endif %}
+        <p class="field-hint"><span data-run-attempts>{{ run.state.execution_receipts | default([]) | length }}</span> provider attempts recorded; initial plan {{ run.state.planned_calls }} calls before fallback. Checkpoints are stored locally.</p>
+        <p class="error-message" data-run-error {% if not run.error %}hidden{% endif %}>{{ run.error | default('') }}</p>
+        <div data-run-controls data-revision='{{ [run.status, pause_requested, run.ambiguous | default(false), run.state.retry_at | default(0)] | tojson }}'>
+            {% if pause_requested %}<p class="field-hint">Waiting for already started provider work. Checkpoints remain available here.</p>
+            {% elif active %}
+            <form hx-post="/runs/{{ run.id }}/pause" hx-target="closest .run-frame" hx-swap="none" hx-sync="this:drop"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="outline" data-run-control="pause">{{ glyph("pause") }} Pause after current work</button></form>
+            {% elif run.status != 'complete' %}
+            <form hx-post="/runs/{{ run.id }}/resume" hx-target="closest .run-frame" hx-swap="none" hx-sync="this:drop">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if run.ambiguous %}<label class="check-row"><input type="checkbox" name="acknowledge" value="true" data-run-control="acknowledge" required> I understand a prior provider request may have completed without a saved answer. Resume may repeat that work.</label>{% endif %}
+                <button type="submit" data-run-control="resume" data-retry-at="{{ run.state.retry_at | default(0) }}" data-status-id="run-retry-{{ run.id }}" data-countdown-id="run-countdown-{{ run.id }}" {% if run.retry_wait %}disabled data-waiting="true"{% endif %}>{{ glyph("resume") }} Resume unfinished work</button>
+            </form>
+            <p id="run-retry-{{ run.id }}" class="field-hint" role="status">{% if run.retry_wait %}A provider minimum wait is active. Completed work is kept.{% endif %}</p><p id="run-countdown-{{ run.id }}" class="field-hint" aria-hidden="true"></p>
+            {% endif %}
+        </div>
     </section>
-    {{ rendered_result | default('') | safe }}
+    <div data-run-output data-revision="{{ output_revision | default('') }}">{{ rendered_result | default('') | safe }}</div>
+    {% if active %}<div hidden data-run-poll hx-get="/runs/{{ run.id }}" hx-trigger="every 2s" hx-target="closest .run-frame" hx-swap="none"></div>{% endif %}
 </div>

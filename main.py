@@ -9,6 +9,7 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator, List, Optional
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, Request, UploadFile, File
 from fastapi.exceptions import RequestValidationError
@@ -22,6 +23,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
 from lib.engine.config import get_settings, PROJECT_ROOT
+from lib.engine.execution import pending_receipts
 from lib.contracts import InvalidRecord, MODEL_ID, fingerprint, validate_result
 from lib.services.run_service import RunManager
 from lib.services.record_export import (
@@ -200,13 +202,16 @@ async def _execute_state(state: dict) -> dict:
     )
 
 
-def _generated(request: Request, state: dict) -> HTMLResponse:
+def _generated(request: Request, state: dict, *, run_status: str = "") -> HTMLResponse:
     context = {
         **state,
         "result_id": None,
         "csrf_token": _get_or_create_csrf_token(request),
         "result_summary": result_summary(state),
         "result_payload": state,
+        "requires_retry_acknowledgment": bool(
+            pending_receipts({**state, "run_status": run_status})
+        ),
         "save_key": state.get("run_id") or fingerprint(state),
     }
     if state["result_type"] == "roundtable":
@@ -222,6 +227,40 @@ def _generated(request: Request, state: dict) -> HTMLResponse:
     )
 
 
+def _render_working_run(request: Request, record: dict) -> HTMLResponse:
+    state = record["state"]
+    running = record["status"] in ("running", "queued")
+    if state["result_type"] == "roundtable":
+        completed = sum(
+            item.get("status", "success") == "success"
+            for item in state.get("transcript", [])
+        )
+    else:
+        completed = sum(
+            bool(item.get("response")) and not item.get("error")
+            for item in state.get("responses", [])
+        )
+    rendered = (
+        _generated(
+            request,
+            {**state, "_running": running, "_run_shell": True},
+            run_status=record["status"],
+        ).body.decode()
+        if state.get("responses") or state.get("transcript")
+        else ""
+    )
+    return templates.TemplateResponse(
+        request,
+        "partials/run.html",
+        {
+            "run": {**record, "completed": completed},
+            "rendered_result": rendered,
+            "output_revision": fingerprint(rendered),
+            "csrf_token": _get_or_create_csrf_token(request),
+        },
+    )
+
+
 async def _launch(
     request: Request, state: dict, background: bool, key: str, acknowledge: bool = False
 ) -> HTMLResponse:
@@ -230,11 +269,7 @@ async def _launch(
         state, _execute_state, key=key, background=background, acknowledge=acknowledge
     )
     if background:
-        return templates.TemplateResponse(
-            request,
-            "partials/run.html",
-            {"run": record, "csrf_token": _get_or_create_csrf_token(request)},
-        )
+        return _render_working_run(request, record)
     if record.get("error") and not (
         record["state"].get("responses") or record["state"].get("transcript")
     ):
@@ -243,7 +278,20 @@ async def _launch(
             record["error"] + " Open Working runs to recover this attempt.",
             503,
         )
-    return _generated(request, record["state"])
+    return _generated(request, record["state"], run_status=record["status"])
+
+
+def _provider_destination(api_url: str) -> str:
+    """Show the receiving origin without disclosing the endpoint path or secrets."""
+    try:
+        endpoint = urlsplit(api_url)
+        hostname, port = endpoint.hostname, endpoint.port
+    except ValueError:
+        return "configured provider"
+    if endpoint.scheme not in ("http", "https") or not hostname:
+        return "configured provider"
+    host = f"[{hostname}]" if ":" in hostname else hostname
+    return f"{endpoint.scheme}://{host}" + (f":{port}" if port else "")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -252,6 +300,7 @@ async def index(request: Request, result_id: str = "") -> HTMLResponse:
     try:
         csrf_token = _get_or_create_csrf_token(request)
         experts = get_all_experts()
+        settings = get_settings()
         response = templates.TemplateResponse(
             request,
             "index.html",
@@ -270,14 +319,16 @@ async def index(request: Request, result_id: str = "") -> HTMLResponse:
                     else ""
                 ),
                 "configured_models": {
-                    "advisor": get_settings().openrouter_model,
-                    "synthesis": get_settings().openrouter_synthesis_model
-                    or get_settings().openrouter_model,
+                    "advisor": settings.openrouter_model,
+                    "synthesis": settings.openrouter_synthesis_model,
                 },
+                "provider_destination": _provider_destination(
+                    settings.openrouter_api_url
+                ),
                 "run_limits": {
-                    "calls": get_settings().max_run_calls,
-                    "seconds": get_settings().max_run_seconds,
-                    "output": get_settings().max_output_tokens,
+                    "calls": settings.max_run_calls,
+                    "seconds": settings.max_run_seconds,
+                    "output": settings.max_output_tokens,
                 },
             },
         )
@@ -526,6 +577,7 @@ async def get_result(request: Request, result_id: str) -> HTMLResponse:
             "annotation_statuses": ANNOTATION_STATUSES,
             "result_summary": result_summary(result),
             "result_payload": result,
+            "requires_retry_acknowledgment": bool(pending_receipts(result)),
             "sources": result.get("sources", []),
             "task_brief": result.get("task_brief", {}),
         }
@@ -541,12 +593,27 @@ async def get_result(request: Request, result_id: str) -> HTMLResponse:
                 },
             )
         else:
+            responses = result.get("responses", [])
+            answered = {
+                item["role"]
+                for item in responses
+                if item.get("response") and not item.get("error")
+            }
+            labels = {
+                item["role"]: item["label"]
+                for item in (result.get("advisor_context") or {}).get("advisors", [])
+            }
             response = templates.TemplateResponse(
                 request,
                 "partials/responses.html",
                 {
                     "query": result["query"],
-                    "responses": result.get("responses", []),
+                    "responses": responses,
+                    "unfinished_advisors": [
+                        labels.get(role, role)
+                        for role in result.get("experts", [])
+                        if role not in answered
+                    ],
                     "advisor_context": result.get("advisor_context"),
                     **personal_context,
                     "result_id": result_id,
@@ -741,9 +808,9 @@ async def save_result(
             headers={
                 "HX-Trigger": "resultSaved",
                 "HX-Retarget": (
-                    ".roundtable-header"
+                    "closest .roundtable-header"
                     if data["result_type"] == "roundtable"
-                    else ".responses-header"
+                    else "closest .responses-header"
                 ),
                 "HX-Reswap": "outerHTML",
             },
@@ -846,35 +913,7 @@ async def recent_runs(request: Request) -> HTMLResponse:
 async def working_run(request: Request, run_id: str) -> HTMLResponse:
     try:
         record = await (await _manager()).get(run_id)
-        state = record["state"]
-        record["completed"] = (
-            sum(
-                item.get("status", "success") == "success"
-                for item in state.get("transcript", [])
-            )
-            if state["result_type"] == "roundtable"
-            else sum(
-                bool(item.get("response")) and not item.get("error")
-                for item in state.get("responses", [])
-            )
-        )
-        rendered = (
-            _generated(
-                request,
-                {**state, "_running": record["status"] in ("running", "queued")},
-            ).body.decode()
-            if state.get("responses") or state.get("transcript")
-            else ""
-        )
-        return templates.TemplateResponse(
-            request,
-            "partials/run.html",
-            {
-                "run": record,
-                "rendered_result": rendered,
-                "csrf_token": _get_or_create_csrf_token(request),
-            },
-        )
+        return _render_working_run(request, record)
     except ValueError as error:
         return _error(request, str(error), 404)
     except Exception as error:
@@ -1085,16 +1124,10 @@ async def retry_saved_result(
         result = await _store("get_result_by_id", result_id)
         if not result:
             return _error(request, "Saved result not found", 404)
-        if (
-            any(
-                item.get("status") in ("in_flight", "transport_uncertain")
-                for item in result.get("execution_receipts", [])
-            )
-            and not acknowledge
-        ):
+        if pending_receipts(result) and not acknowledge:
             return _error(
                 request,
-                "Acknowledge that an interrupted call may have completed remotely before retrying. Your saved result is retained.",
+                "Acknowledge that an earlier call may have completed remotely or returned without its answer being saved. Your saved result is retained.",
             )
         state = {**result, "roles": result["experts"], "parent_result_id": result_id}
         # This is a new recovery run. Original receipts remain in the parent.

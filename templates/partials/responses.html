@@ -1,3 +1,4 @@
+{% from "macros/brand.html" import glyph %}
 <div class="responses-container" role="region" aria-labelledby="responses-title">
     <div class="responses-header">
         <h2 id="responses-title">Expert Responses</h2>
@@ -15,7 +16,7 @@
                 hx-swap="innerHTML"
                 hx-target="#save-status"
                 aria-label="Save these expert responses">
-            Save Result
+            {{ glyph("save-result") }} Save Result
         </button>
         {% endif %}
     </div>
@@ -26,7 +27,7 @@
     {% include "partials/result_summary.html" %}
     {% if result_id %}{% include "partials/personal_notes.html" %}{% include "partials/saved_tools.html" %}{% endif %}
 
-    <details class="transcript-details" {% if not result_summary or not result_summary.checks or responses | selectattr('error') | list %}open{% endif %}>
+    <details class="transcript-details" data-run-disclosure="transcript" {% if not result_summary or not result_summary.checks or responses | selectattr('error') | list %}open{% endif %}>
     <summary>Full expert responses ({{ responses | length }})</summary>
     {% for resp in responses %}
     {% include "partials/response_card.html" %}

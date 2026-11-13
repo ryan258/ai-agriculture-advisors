@@ -1,3 +1,4 @@
+{% from "macros/brand.html" import glyph %}
 <div class="roundtable-container" role="region" aria-labelledby="roundtable-title">
     <div class="roundtable-header">
         <h2 id="roundtable-title">Roundtable Discussion</h2>
@@ -19,7 +20,7 @@
                 hx-swap="innerHTML"
                 hx-target="#save-status"
                 aria-label="Save this roundtable discussion">
-            Save Result
+            {{ glyph("save-result") }} Save Result
         </button>
         {% endif %}
     </div>
@@ -30,7 +31,7 @@
     {% include "partials/result_summary.html" %}
     {% if result_id %}{% include "partials/personal_notes.html" %}{% include "partials/saved_tools.html" %}{% endif %}
 
-    {% if can_retry | default(false) and not _running | default(false) %}
+    {% if can_retry | default(false) and not _running | default(false) and not _run_shell | default(false) %}
     <div class="card roundtable-recovery" aria-label="Roundtable recovery">
         <p>{{ completed_responses }} of {{ transcript | length }} advisor responses completed. Completed answers stay as written.</p>
         <p class="field-hint">If the synthesis provider's shared capacity is full, one fallback can try another provider of the same model. If both are busy, wait and retry synthesis. The countdown is a minimum wait; it cannot predict provider recovery.</p>
@@ -52,7 +53,7 @@
     </div>
     {% endif %}
 
-    <details class="card transcript-details" {% if not result_summary or not (result_summary.checks or result_summary.handoff) %}open{% endif %}>
+    <details class="card transcript-details" data-run-disclosure="transcript" {% if not result_summary or not (result_summary.checks or result_summary.handoff) %}open{% endif %}>
         <summary>Full discussion transcript ({{ transcript | length }} entries)</summary>
         <div class="transcript-container" aria-label="Roundtable transcript">
             {% for entry in transcript %}

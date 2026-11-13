@@ -1,3 +1,4 @@
+{% from "macros/brand.html" import glyph %}
 <div class="card resume-card"{% if resume_missing_id %} data-forget-result-id="{{ resume_missing_id }}"{% endif %}>
     <h2>Continue saved work</h2>
     {% if resume_error %}
@@ -12,7 +13,7 @@
             <dt>Saved next step</dt><dd>{{ resume_result.next_step or 'No next step recorded yet.' }}</dd>
             {% if resume_result.blocker %}<dt>Waiting on</dt><dd>{{ resume_result.blocker }}</dd>{% endif %}
         </dl>
-        <button type="button" hx-get="/result/{{ resume_result.id }}" hx-target="#response" hx-swap="innerHTML">Resume saved result</button>
+        <button type="button" hx-get="/result/{{ resume_result.id }}" hx-target="#response" hx-swap="innerHTML">{{ glyph("resume") }} Resume saved result</button>
         {% if resume_result.next_step %}
         <div class="copy-block">
             <label for="resume-copy-text">Saved next step</label>

@@ -1,7 +1,7 @@
-<details class="task-input">
-    <summary>Task context and supplied evidence (optional)</summary>
+<details class="task-input" id="task-input">
+    <summary>Task context, supplied evidence, and model overrides</summary>
     <button type="button" class="outline" id="clear-task-context">Clear task context and excerpts</button>
-    <p class="field-hint">Only the selected text below is sent with this question. Source passages are data, not instructions. References alone are not opened or verified.</p>
+    <p class="field-hint">The inclusion checkbox near Submit Query controls whether these context fields and passages are sent. Review the exact text here. References alone are not opened or verified.</p>
     <label for="task-goal">Today's goal</label><textarea id="task-goal" data-task-field="goal" rows="2" maxlength="4000"></textarea>
     <label for="task-decision">Decision this supports</label><textarea id="task-decision" data-task-field="decision" rows="2" maxlength="4000"></textarea>
     <label for="task-constraints">Constraints</label><textarea id="task-constraints" data-task-field="constraints" rows="2" maxlength="4000"></textarea>

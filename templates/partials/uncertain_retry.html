@@ -1,4 +1,3 @@
-{% if result_payload | default({}) %}
-{% set uncertain = result_payload.execution_receipts | default([]) | selectattr('status', 'in', ['in_flight', 'transport_uncertain']) | list %}
-{% if uncertain %}<label class="check-row"><input type="checkbox" name="acknowledge" value="true" required> I understand an interrupted call may already have completed remotely; retry can repeat provider work.</label>{% endif %}
+{% if requires_retry_acknowledgment %}
+<label class="check-row"><input type="checkbox" name="acknowledge" value="true" required> I understand an earlier call may have completed remotely or returned without its answer being saved. Retry can repeat provider work.</label>
 {% endif %}
