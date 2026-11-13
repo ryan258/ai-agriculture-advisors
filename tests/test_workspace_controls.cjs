@@ -20,7 +20,18 @@ class Element {
         this.readOnly = false;
         Object.assign(this, props);
     }
-    append(child) { this.children.push(child); child.parentElement = this; return child; }
+    get childNodes() { return [...this.children]; }
+    append(child) {
+        if (child.parentElement) child.remove();
+        this.children.push(child);
+        child.parentElement = this;
+        return child;
+    }
+    replaceChildren(...children) {
+        this.children.slice().forEach(child => child.remove());
+        children.forEach(child => this.append(child));
+    }
+    contains(node) { return this === node || this.children.some(child => child.contains(node)); }
     matches(selector) {
         return selector.split(',').some(part => {
             const token = part.trim();
@@ -28,6 +39,12 @@ class Element {
             if (token === '[data-saved-result-id]') return 'savedResultId' in this.dataset;
             if (token === '[data-forget-result-id]') return 'forgetResultId' in this.dataset;
             if (token === 'button[data-copy-target]') return this.tagName === 'BUTTON' && 'copyTarget' in this.dataset;
+            if (token === 'button[data-retry-at]') return this.tagName === 'BUTTON' && 'retryAt' in this.dataset;
+            if (token === 'input[name="acknowledge"]') return this.tagName === 'INPUT' && this.name === 'acknowledge';
+            if (token.startsWith('[data-run-')) {
+                const key = token.slice(6, -1).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+                return key in this.dataset;
+            }
             if (token === 'input:not([type="hidden"])') return this.tagName === 'INPUT' && this.type !== 'hidden';
             return this.tagName === token.toUpperCase();
         });
@@ -43,11 +60,17 @@ class Element {
         if (!this.listeners.has(name)) this.listeners.set(name, []);
         this.listeners.get(name).push(callback);
     }
+    removeEventListener(name, callback) {
+        this.listeners.set(name, (this.listeners.get(name) || []).filter(value => value !== callback));
+    }
     setAttribute(name, value) { this.attributes[name] = value; }
     focus() { this.focused = true; }
     select() { this.selected = true; }
     requestSubmit() { this.submitted = true; }
-    remove() { this.parentElement.children = this.parentElement.children.filter(child => child !== this); }
+    remove() {
+        this.parentElement.children = this.parentElement.children.filter(child => child !== this);
+        this.parentElement = null;
+    }
 }
 
 function setup({storage = {}, unavailableStorage = false, copyFails = false} = {}) {
@@ -61,11 +84,13 @@ function setup({storage = {}, unavailableStorage = false, copyFails = false} = {
     const roles = form.append(new Element('input', {type: 'checkbox'}));
     const submit = form.append(new Element('button', {type: 'submit'}));
     const roundtable = form.append(new Element('button'));
-    const retry = response.append(new Element('button', {disabled: true, dataset: {waiting: 'true'}}));
+    const retry = response.append(new Element('button', {disabled: true, dataset: {waiting: 'true', retryAt: '100'}}));
     const historyForm = body.append(new Element('form', {id: 'historySearch'}));
     const search = historyForm.append(new Element('input', {id: 'history-query', value: 'old phrase'}));
     const clearSearch = historyForm.append(new Element('button', {id: 'clear-history-search'}));
     const calls = [];
+    const triggered = [];
+    const fragments = new Map();
     const clipboard = [];
     const stored = new Map(Object.entries(storage));
     const timeouts = new Map();
@@ -74,8 +99,14 @@ function setup({storage = {}, unavailableStorage = false, copyFails = false} = {
     let now = 1000;
     const document = {
         body,
+        activeElement: null,
+        createElement: tag => {
+            assert.equal(tag, 'template');
+            return {set innerHTML(html) { this.content = fragments.get(html); }};
+        },
+        querySelector: selector => body.querySelector(selector),
         getElementById: id => [body, ...body.querySelectorAll('*')].find(el => el.id === id) || findId(body, id),
-        querySelectorAll: selector => selector.startsWith('#advisorForm button') ? [submit, roundtable, retry] : body.querySelectorAll(selector)
+        querySelectorAll: selector => selector.startsWith('#advisorForm button') ? [submit, roundtable] : body.querySelectorAll(selector)
     };
     function findId(parent, id) {
         for (const child of parent.children) {
@@ -87,7 +118,17 @@ function setup({storage = {}, unavailableStorage = false, copyFails = false} = {
     }
     vm.runInNewContext(source, {
         document,
-        window: {htmx: {ajax: (...args) => calls.push(args)}},
+        window: {
+            addEventListener() {},
+            htmx: {
+                ajax: (...args) => calls.push(args),
+                process() {},
+                trigger: (target, name, detail = {}) => {
+                    triggered.push(name);
+                    for (const callback of body.listeners.get(name) || []) callback({target, detail});
+                }
+            }
+        },
         navigator: {clipboard: {writeText: async value => { if (copyFails) throw Error('denied'); clipboard.push(value); }}},
         localStorage: {
             getItem: key => { if (unavailableStorage) throw Error('blocked'); return stored.get(key) || null; },
@@ -106,9 +147,31 @@ function setup({storage = {}, unavailableStorage = false, copyFails = false} = {
         for (const callback of body.listeners.get(name) || []) await callback(event);
         return event;
     }
+    async function send(detail) {
+        const before = await fire('htmx:beforeRequest', detail);
+        if (!before.prevented) await fire('htmx:beforeSend', detail);
+        return before;
+    }
+    async function receive(source, xhr) {
+        // HTMX dispatches beforeOnLoad on its original source before reading
+        // HX-Retarget, including when that source was detached by a newer swap.
+        const event = {detail: {xhr}, prevented: false, preventDefault() { this.prevented = true; }};
+        for (const callback of source.listeners.get('htmx:beforeOnLoad') || []) await callback(event);
+        for (const callback of xhr.listeners.get('loadend') || []) callback();
+        return event;
+    }
+    function network({status = 200, trigger = '', frame} = {}) {
+        const responseText = frame ? `run-fixture-${fragments.size}` : '';
+        if (frame) {
+            const fragment = new Element('div');
+            fragment.append(frame);
+            fragments.set(responseText, fragment);
+        }
+        return new Element('xhr', {status, responseText, getResponseHeader: name => name === 'HX-Trigger' ? trigger : null});
+    }
     return {
-        body, response, resume, status, elapsed, query, roles, submit, roundtable, retry, historyForm, search, clearSearch,
-        calls, clipboard, stored, fire,
+        document, body, response, resume, status, elapsed, query, roles, submit, roundtable, retry, historyForm, search, clearSearch,
+        calls, clipboard, stored, fire, send, receive, network, triggered,
         tick: seconds => { now += seconds * 1000; for (const callback of intervals.values()) callback(); },
         flush: () => { const callbacks = [...timeouts.values()]; timeouts.clear(); callbacks.forEach(callback => callback()); }
     };
@@ -129,7 +192,7 @@ test('history and notes requests never mark the result busy; generation locks on
     await env.fire('htmx:beforeRequest', {target: env.resume, xhr: {}});
     assert.equal(env.response.attributes['aria-busy'], undefined);
     const xhr = {};
-    await env.fire('htmx:beforeRequest', {target: env.response, xhr, requestConfig: {path: '/roundtable'}});
+    await env.send({target: env.response, xhr, requestConfig: {path: '/roundtable'}});
     assert.equal(env.response.attributes['aria-busy'], 'true');
     assert.equal(env.submit.disabled, true);
     assert.equal(env.roundtable.disabled, true);
@@ -153,8 +216,9 @@ test('history and notes requests never mark the result busy; generation locks on
 test('request transport failure releases buttons without clearing the dictated question', async () => {
     const env = setup();
     const xhr = {};
-    await env.fire('htmx:beforeRequest', {target: env.response, xhr});
-    await env.fire('htmx:timeout', {xhr});
+    await env.send({target: env.response, xhr});
+    await env.fire('htmx:afterRequest', {xhr, error: 'htmx:afterRequest'});
+    await env.fire('htmx:timeout', {xhr, error: 'htmx:timeout'});
     assert.equal(env.submit.disabled, false);
     assert.equal(env.query.value, 'My dictated question');
     assert.match(env.status.textContent, /could not finish/);
@@ -163,7 +227,7 @@ test('request transport failure releases buttons without clearing the dictated q
 test('a retry countdown that expires during another request stays ready afterward', async () => {
     const env = setup();
     const xhr = {};
-    await env.fire('htmx:beforeRequest', {target: env.response, xhr});
+    await env.send({target: env.response, xhr});
     delete env.retry.dataset.waiting;
     await env.fire('htmx:afterRequest', {xhr, successful: false});
     assert.equal(env.retry.disabled, false);
@@ -279,4 +343,120 @@ test('clear search resets the visible form and requests ordinary history', () =>
     assert.equal(env.search.value, '');
     assert.equal(env.search.focused, true);
     assert.equal(env.historyForm.submitted, true);
+});
+
+// HTMX returns immediately after a canceled beforeRequest without afterRequest.
+test('a protected note draft cannot leave request controls busy after cancellation', async () => {
+    const env = setup();
+    const guardedSelector = '.personal-notes[data-dirty="true"][data-durable-draft="false"]';
+    env.document.querySelector = selector => {
+        assert.equal(selector, guardedSelector);
+        return {};
+    };
+    const blocked = await env.send({target: env.response, xhr: {}, requestConfig: {path: '/result/fictional'}});
+    assert.equal(blocked.prevented, true);
+    assert.equal(env.response.attributes['aria-busy'], undefined);
+    assert.equal(env.submit.disabled, false);
+    assert.equal(env.roundtable.disabled, false);
+    assert.match(env.status.textContent, /Save your personal notes.*discard the draft/);
+    // A later Save/Discard clears the guard; a new request must still be allowed.
+    env.document.querySelector = () => null;
+    const xhr = {};
+    const next = await env.send({target: env.response, xhr, requestConfig: {path: '/result/fictional'}});
+    assert.equal(next.prevented, false);
+    assert.equal(env.response.attributes['aria-busy'], 'true');
+    await env.fire('htmx:afterRequest', {xhr, successful: true});
+    assert.equal(env.submit.disabled, false);
+});
+
+function runView({state = 'running', completed = 1, pause = false, revision = 'first', open = false} = {}) {
+    const frame = new Element('div', {className: 'run-frame', dataset: {
+        runId: 'fictional-run', runState: state, completed: String(completed), pauseRequested: String(pause)
+    }});
+    const heading = frame.append(new Element('h2', {dataset: {runHeading: ''}}));
+    const label = heading.append(new Element('span', {textContent: pause ? 'pause requested' : state, dataset: {runStateLabel: ''}}));
+    const controls = frame.append(new Element('div', {dataset: {runControls: '', revision: `${state}:${pause}`}}));
+    const action = controls.append(new Element('form'));
+    action.append(new Element('button', {dataset: {runControl: 'pause'}}));
+    const output = frame.append(new Element('div', {dataset: {runOutput: '', revision}}));
+    const transcript = output.append(new Element('details', {open, dataset: {runDisclosure: 'transcript'}}));
+    const summary = transcript.append(new Element('summary'));
+    const poll = state === 'running' ? frame.append(new Element('div', {dataset: {runPoll: ''}})) : null;
+    return {frame, heading, label, controls, action, output, transcript, summary, poll};
+}
+
+test('a Save that finishes after another result opens refreshes history without swapping', async () => {
+    const env = setup();
+    const first = env.response.append(new Element('div', {className: 'responses-header'}));
+    const save = first.append(new Element('button'));
+    const saveStatus = env.response.append(new Element('div', {id: 'save-status'}));
+    const xhr = env.network({trigger: 'resultSaved'});
+    await env.send({target: saveStatus, elt: save, xhr, requestConfig: {path: '/save'}});
+
+    const navigation = {};
+    const open = await env.send({target: env.response, elt: env.resume, xhr: navigation, requestConfig: {path: '/result/result-b'}});
+    assert.equal(open.prevented, false, 'saving does not lock result navigation');
+    const second = new Element('div', {className: 'responses-header', dataset: {savedResultId: 'result-b'}});
+    env.response.replaceChildren(second);
+    await env.fire('htmx:afterSwap', {target: env.response});
+    await env.fire('htmx:afterRequest', {xhr: navigation, successful: true});
+
+    assert.equal((await env.receive(save, xhr)).prevented, true, 'cancel before HTMX resolves response headers');
+    assert.equal(env.response.children[0], second);
+    assert.equal(env.stored.get('ai-advisors-last-result'), 'result-b');
+    assert.deepEqual(env.triggered, ['resultSaved']);
+});
+
+test('a late run poll cannot replace saved work, even if it returns during navigation', async () => {
+    const env = setup();
+    const run = runView();
+    env.response.replaceChildren(run.frame);
+    await env.fire('htmx:afterSwap', {target: env.response});
+    assert.equal(env.submit.disabled, true, 'the visible running frame locks generation');
+
+    const poll = env.network({frame: runView({completed: 2}).frame});
+    await env.send({target: run.frame, elt: run.poll, xhr: poll, requestConfig: {path: '/runs/fictional-run'}});
+    assert.notEqual(env.response.attributes['aria-busy'], 'true', 'polling does not lock navigation');
+    const navigation = {};
+    await env.send({target: env.response, elt: env.resume, xhr: navigation, requestConfig: {path: '/result/saved'}});
+    assert.equal((await env.receive(run.poll, poll)).prevented, true);
+    assert.equal(run.frame.dataset.completed, '1', 'old poll is ignored even before the newer swap arrives');
+    const saved = new Element('div', {dataset: {savedResultId: 'saved'}});
+    env.response.replaceChildren(saved);
+    await env.fire('htmx:afterSwap', {target: env.response});
+    assert.equal(env.submit.disabled, true, 'navigation remains pending until afterRequest');
+    await env.fire('htmx:afterRequest', {xhr: navigation, successful: true});
+    assert.equal(env.submit.disabled, false, 'the previous running view does not keep controls disabled');
+    assert.equal(env.roundtable.disabled, false);
+    assert.equal(env.response.children[0], saved);
+});
+
+test('Pause wins over an older poll and progress preserves an open, focused transcript', async () => {
+    const env = setup();
+    const run = runView({open: true});
+    env.response.replaceChildren(run.frame);
+    env.document.activeElement = run.summary;
+    const oldPoll = env.network({frame: runView().frame});
+    await env.send({target: run.frame, elt: run.poll, xhr: oldPoll, requestConfig: {path: '/runs/fictional-run'}});
+    const pause = env.network({frame: runView({pause: true}).frame});
+    await env.send({target: run.frame, elt: run.action, xhr: pause, requestConfig: {path: '/runs/fictional-run/pause'}});
+    assert.equal((await env.receive(run.action, pause)).prevented, true, 'the response is merged without replacing the frame');
+    await env.fire('htmx:afterRequest', {xhr: pause});
+    assert.equal(run.frame.dataset.pauseRequested, 'true');
+    assert.equal(run.label.textContent, 'pause requested');
+    assert.match(env.status.textContent, /Pause requested/);
+    assert.equal(run.output.children[0], run.transcript, 'an unchanged output retains its exact nodes');
+
+    assert.equal((await env.receive(run.poll, oldPoll)).prevented, true);
+    assert.equal(run.frame.dataset.pauseRequested, 'true', 'late poll cannot undo the pause');
+    const next = runView({state: 'paused', revision: 'new answer', completed: 2});
+    const poll = env.network({frame: next.frame});
+    await env.send({target: run.frame, elt: run.poll, xhr: poll, requestConfig: {path: '/runs/fictional-run'}});
+    await env.receive(run.poll, poll);
+    assert.equal(env.response.children[0], run.frame);
+    assert.equal(run.frame.querySelector('[data-run-poll]'), null);
+    assert.equal(run.output.children[0], next.transcript);
+    assert.equal(next.transcript.open, true);
+    assert.equal(next.summary.focused, true);
+    assert.equal(env.submit.disabled, false);
 });

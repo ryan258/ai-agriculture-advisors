@@ -6,10 +6,14 @@
     let activeRequest = null;
     let elapsedTimer;
     let startedAt = 0;
-    let waitingText = '';
-    let disabledButtons = [];
     let resumeRefresh;
+    let viewVersion = 0;
+    let listedRunState = '';
     const savingNotes = new Map();
+    const response = document.getElementById('response');
+    const unsafeDraft = () => document.querySelector('.personal-notes[data-dirty="true"][data-durable-draft="false"]');
+    const visibleRun = () => response && response.querySelector('.run-frame');
+    const running = frame => Boolean(frame && ['queued', 'running'].includes(frame.dataset.runState));
 
     try {
         const savedId = localStorage.getItem(returnKey);
@@ -33,11 +37,11 @@
     function lockNotes(detail) {
         const notes = detail.elt && detail.elt.closest('.personal-notes');
         if (!notes || savingNotes.has(detail.xhr)) return;
-        const fields = Array.from(notes.querySelectorAll('input:not([type="hidden"]), textarea, select'), field => ({
+        const fields = Array.from(notes.querySelectorAll('input:not([type="hidden"]), textarea, select, button[data-discard-note-draft]'), field => ({
             field, readOnly: field.readOnly, disabled: field.disabled
         }));
         fields.forEach(({field}) => {
-            if (field.tagName === 'SELECT') field.disabled = true;
+            if (field.tagName === 'SELECT' || field.tagName === 'BUTTON') field.disabled = true;
             else field.readOnly = true;
         });
         savingNotes.set(detail.xhr, fields);
@@ -78,7 +82,7 @@
 
     function requestStatus(message) {
         const status = document.getElementById('request-status');
-        if (status) status.textContent = message;
+        if (status && status.textContent !== message) status.textContent = message;
     }
 
     function elapsedText() {
@@ -86,28 +90,126 @@
         return `Elapsed: ${seconds} second${seconds === 1 ? '' : 's'}.`;
     }
 
-    function lockGenerationButtons() {
-        disabledButtons = Array.from(document.querySelectorAll(
-            '#advisorForm button[type="submit"], #advisorForm button[hx-post="/roundtable"], #response form[hx-post="/roundtable/retry"] button[type="submit"]'
-        ), button => ({button, disabled: button.disabled, wasWaiting: Boolean(button.dataset.waiting)}));
-        disabledButtons.forEach(({button}) => {
-            button.disabled = true;
-            button.dataset.requestPending = 'true';
+    function syncControls() {
+        const frame = visibleRun();
+        const runActive = running(frame);
+        document.querySelectorAll('#advisorForm button[type="submit"], #advisorForm button[hx-post="/roundtable"]').forEach(button => {
+            button.disabled = Boolean(activeRequest || runActive);
         });
+        if (!response) return;
+        response.setAttribute('aria-live', frame ? 'off' : 'polite');
+        response.querySelectorAll('button[data-retry-at]').forEach(button => {
+            if (activeRequest) button.dataset.requestPending = 'true';
+            else delete button.dataset.requestPending;
+            button.disabled = Boolean(activeRequest || button.dataset.waiting);
+        });
+    }
+
+    function announceRun() {
+        const frame = visibleRun();
+        if (!frame) return false;
+        const {runId, runState, completed, pauseRequested} = frame.dataset;
+        requestStatus(pauseRequested === 'true'
+            ? 'Pause requested. Waiting for already started provider work.'
+            : `Working run ${runState}. ${completed || 0} completed contributions checkpointed locally.`);
+        const runStateKey = `${runId}:${runState}`;
+        if (listedRunState !== runStateKey) {
+            listedRunState = runStateKey;
+            window.htmx.trigger(document.body, 'runChanged');
+        }
+        return true;
+    }
+
+    function watchResponse(source, xhr, onLoad) {
+        // The response event is dispatched on the original request element, even
+        // if it has since been removed and its event can no longer reach body.
+        const guard = event => {
+            if (event.detail.xhr === xhr) onLoad(event);
+        };
+        source.addEventListener('htmx:beforeOnLoad', guard);
+        xhr.addEventListener('loadend', () => source.removeEventListener('htmx:beforeOnLoad', guard), {once: true});
+    }
+
+    function scopeSave(source, xhr) {
+        if (!response || !source) return;
+        watchResponse(source, xhr, event => {
+            if (response.contains(source)) return;
+            event.preventDefault();
+            // Refresh history independently of whichever answer is visible.
+            if (xhr.status >= 200 && xhr.status < 300 && xhr.getResponseHeader('HX-Trigger') === 'resultSaved') {
+                window.htmx.trigger(document.body, 'resultSaved');
+            }
+        });
+    }
+
+    function updateRunRegion(frame, incoming, region) {
+        const selector = `[data-run-${region}]`;
+        const current = frame.querySelector(selector);
+        const next = incoming.querySelector(selector);
+        if (!current || !next || current.dataset.revision === next.dataset.revision) return;
+
+        const disclosures = new Map(Array.from(current.querySelectorAll('[data-run-disclosure]'), element => [element.dataset.runDisclosure, element.open]));
+        next.querySelectorAll('[data-run-disclosure]').forEach(element => {
+            if (disclosures.has(element.dataset.runDisclosure)) element.open = disclosures.get(element.dataset.runDisclosure);
+        });
+        const active = document.activeElement;
+        const restoreFocus = Boolean(active && current.contains(active));
+        const disclosure = restoreFocus && active.closest('[data-run-disclosure]');
+        const disclosureId = disclosure && disclosure.dataset.runDisclosure;
+        const control = restoreFocus && active.dataset.runControl;
+        const acknowledgement = current.querySelector('input[name="acknowledge"]');
+        const nextAcknowledgement = next.querySelector('input[name="acknowledge"]');
+        if (acknowledgement && nextAcknowledgement) nextAcknowledgement.checked = acknowledgement.checked;
+
+        current.replaceChildren(...next.childNodes);
+        current.dataset.revision = next.dataset.revision;
+        window.htmx.process(current);
+        window.htmx.trigger(current, 'htmx:afterSwap', {target: current});
+        if (restoreFocus) {
+            const focusedDisclosure = Array.from(current.querySelectorAll('[data-run-disclosure]')).find(element => element.dataset.runDisclosure === disclosureId);
+            const focusedControl = Array.from(current.querySelectorAll('[data-run-control]')).find(element => element.dataset.runControl === control);
+            const byId = active.id && document.getElementById(active.id);
+            const sameLink = active.tagName === 'A' && Array.from((focusedDisclosure || current).querySelectorAll('a')).find(element => element.href === active.href && element.textContent === active.textContent);
+            const replacement = focusedControl || (byId && current.contains(byId) && byId) || sameLink || (focusedDisclosure && focusedDisclosure.querySelector('summary'));
+            const focusTarget = replacement && !replacement.disabled ? replacement : frame.querySelector('[data-run-heading]');
+            if (focusTarget) focusTarget.focus({preventScroll: true});
+        }
+    }
+
+    function updateRun(frame, xhr) {
+        const fragment = document.createElement('template');
+        fragment.innerHTML = xhr.responseText;
+        const incoming = fragment.content.querySelector('.run-frame');
+        if (!incoming || incoming.dataset.runId !== frame.dataset.runId) return false;
+
+        Object.assign(frame.dataset, incoming.dataset);
+        for (const key of ['state-label', 'attempts', 'error']) {
+            const current = frame.querySelector(`[data-run-${key}]`);
+            const next = incoming.querySelector(`[data-run-${key}]`);
+            if (current && next && current.textContent !== next.textContent) current.textContent = next.textContent;
+            if (current && next && current.hidden !== next.hidden) current.hidden = next.hidden;
+        }
+        updateRunRegion(frame, incoming, 'controls');
+        updateRunRegion(frame, incoming, 'output');
+        const poll = frame.querySelector('[data-run-poll]');
+        const nextPoll = incoming.querySelector('[data-run-poll]');
+        if (poll && !nextPoll) poll.remove();
+        if (!poll && nextPoll) {
+            frame.append(nextPoll);
+            window.htmx.process(nextPoll);
+        }
+        syncControls();
+        announceRun();
+        return true;
     }
 
     function finishRequest(detail, failed) {
         if (!activeRequest || detail.xhr !== activeRequest) return;
         clearInterval(elapsedTimer);
         activeRequest = null;
-        const response = document.getElementById('response');
         if (response) response.setAttribute('aria-busy', 'false');
-        disabledButtons.forEach(({button, disabled, wasWaiting}) => {
-            delete button.dataset.requestPending;
-            // A retry countdown may still require the button to stay disabled.
-            button.disabled = (disabled && !wasWaiting) || Boolean(button.dataset.waiting);
-        });
-        disabledButtons = [];
+        syncControls();
+        if (!failed && announceRun()) return;
         requestStatus(failed
             ? `Request could not finish. Your question remains in the form. Review the error or try again. ${elapsedText()}`
             : `Request finished. Review the result and any recovery message below. ${elapsedText()}`);
@@ -120,36 +222,59 @@
     });
 
     document.body.addEventListener('htmx:beforeRequest', event => {
+        if (!response) return;
         const detail = event.detail;
-        if (!detail.target || detail.target.id !== 'response') return;
-        const requestPath = detail.requestConfig && detail.requestConfig.path || '';
-        if (requestPath.startsWith('/runs/') && !requestPath.endsWith('/resume') && !requestPath.endsWith('/pause')) return;
-        if (activeRequest) {
+        const frame = detail.target && detail.target.matches('.run-frame') && detail.target;
+        const poll = frame && detail.elt && detail.elt.dataset.runPoll !== undefined;
+        if (detail.target !== response && !frame) return;
+        if (activeRequest || (frame && frame !== visibleRun())) {
             event.preventDefault();
-            return;
+        } else if (!poll && unsafeDraft()) {
+            event.preventDefault();
+            requestStatus('Save your personal notes, or copy all notes and discard the draft before leaving.');
         }
-        activeRequest = detail.xhr;
-        startedAt = Date.now();
-        const path = detail.requestConfig && detail.requestConfig.path || '';
-        waitingText = path.startsWith('/result/')
-            ? 'Opening saved work.'
-            : 'Waiting for the advisors. Responses appear when this request returns.';
-        detail.target.setAttribute('aria-busy', 'true');
-        // HTMX has already collected form values before beforeRequest fires.
-        lockGenerationButtons();
-        requestStatus('Submitting request. Your current question stays in the form.');
-        elapsedTimer = setInterval(() => { const elapsed = document.getElementById('request-elapsed'); if (elapsed) elapsed.textContent = elapsedText(); }, 1000);
     });
 
     document.body.addEventListener('htmx:beforeSend', event => {
-        if (event.detail.xhr === activeRequest) requestStatus(`${waitingText} ${elapsedText()}`);
+        const detail = event.detail;
+        const path = detail.requestConfig && detail.requestConfig.path || '';
+        const frame = detail.target && detail.target.matches('.run-frame') && detail.target;
+        const poll = frame && detail.elt && detail.elt.dataset.runPoll !== undefined;
+        if (response && !poll && (detail.target === response || frame)) {
+            // A canceled beforeRequest never reaches beforeSend or afterRequest.
+            activeRequest = detail.xhr;
+            viewVersion += 1;
+            lastMilestone = '';
+            startedAt = Date.now();
+            response.setAttribute('aria-busy', 'true');
+            syncControls();
+            const opening = (path.startsWith('/result/') && !path.endsWith('/retry')) || /^\/runs\/[^/]+$/.test(path);
+            requestStatus(opening ? 'Opening saved or working results.' : 'Submitting request. Your current question stays in the form.');
+            const elapsed = document.getElementById('request-elapsed');
+            if (elapsed) elapsed.textContent = elapsedText();
+            elapsedTimer = setInterval(() => { if (elapsed) elapsed.textContent = elapsedText(); }, 1000);
+        }
+        if (path === '/save') scopeSave(detail.elt, detail.xhr);
+        if (frame) {
+            const version = viewVersion;
+            watchResponse(detail.elt, detail.xhr, load => {
+                if (version !== viewVersion || frame !== visibleRun()) { load.preventDefault(); return; }
+                if (!poll && detail.xhr.status >= 400) return; // Preserve the normal operation error fragment.
+                load.preventDefault();
+                if (detail.xhr.status >= 400 || !updateRun(frame, detail.xhr)) {
+                    if (poll) requestStatus('Working run status could not refresh. Existing progress remains visible.');
+                    else detail.failed = true;
+                }
+            });
+        }
         // Values are already serialized. Lock only while this note snapshot is saving.
-        lockNotes(event.detail);
+        lockNotes(detail);
     });
 
     document.body.addEventListener('htmx:afterRequest', event => {
-        finishRequest(event.detail, event.detail.failed === true || event.detail.successful === false);
-        unlockNotes(event.detail);
+        const detail = event.detail;
+        finishRequest(detail, Boolean(detail.error) || detail.failed === true || detail.successful === false);
+        unlockNotes(detail);
     });
 
     ['htmx:sendError', 'htmx:timeout', 'htmx:sendAbort'].forEach(name => {
@@ -186,8 +311,14 @@
         // outerHTML swaps replace detail.target; the event bubbles from the new node.
         const target = event.target && event.target !== document.body ? event.target : event.detail.target;
         recordSavedResult(target);
+        syncControls();
+        if (target === response) announceRun();
     });
     document.body.addEventListener('resultSaved', scheduleResumeRefresh);
+
+    window.addEventListener('beforeunload', event => {
+        if (unsafeDraft()) { event.preventDefault(); event.returnValue = ''; }
+    });
 
     document.body.addEventListener('input', event => {
         const notes = event.target.closest('.personal-notes');
