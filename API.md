@@ -1,6 +1,6 @@
 # Local API and HTML contracts
 
-Current source: October 25 repair patch, 2.1.0 candidate; owner verification pending. This is a single-user loopback app at `http://localhost:8123`. No authentication/accounts are provided. Supported launchers bind `127.0.0.1` and allow local Host names.
+The 2.1.0 candidate runs on loopback at `http://localhost:8123` by default. Supported launchers bind `127.0.0.1` and allow local Host names. The November 12 repairs await focused owner verification.
 
 ## Request/error boundary
 
@@ -19,7 +19,7 @@ Interactive validation and failures return HTML with truthful status: 400 invali
 | `POST /roundtable` | Same plus `rounds` (1–5, clamped); needs at least two distinct roles. |
 | `POST /roundtable/retry` | Legacy JSON `state` plus CSRF and uncertain-work acknowledgement when needed; starts a durable recovery run retaining successes. |
 | `GET /runs` | Latest 20 working runs, no dispatch. |
-| `GET /runs/{id}` | Checkpoint/status partial; browser polls active runs every two seconds. |
+| `GET /runs/{id}` | Working run and checkpoint fragment. The browser polls active runs every two seconds and applies updates to the same working run. |
 | `POST /runs/{id}/pause` | CSRF; prevents new calls after already dispatched work. |
 | `POST /runs/{id}/resume` | CSRF and `acknowledge=true` when earlier work is uncertain; manual bounded attempt. |
 | `GET /followup/{result_id}` | Preview selected context, bounded prior-result excerpt and optional outcome. |
@@ -28,7 +28,7 @@ Interactive validation and failures return HTML with truthful status: 400 invali
 
 Generation accepts JSON-encoded `task_brief` (optional string fields: goal, decision, constraints, location_date, deliverable, background) and `sources` (list of label, passage, reference, date). A maximum of eight sources, 12,000 characters per passage, and 24,000 combined passage characters applies. Source IDs are assigned in captured order; present archive IDs must match that order. A reference is not fetched. Task fields allow 4,000 characters each; question allows 24,000. Model overrides `advisor_model` and `synthesis_model` are optional valid provider IDs; chosen models are captured at run creation. `parent_result_id` records deliberate lineage.
 
-`background=true` returns a working-run fragment immediately; the UI uses it. API compatibility defaults to waiting for the bounded attempt. Optional `submission_key` deduplicates the same submitted state. A new key deliberately creates a new run. Normal generation requires roles from the selected validated panel; current plans cap roles at ten and reserve bounded synthesis-fallback capacity.
+`background=true` returns a working-run fragment immediately. Reusing a key and identical input returns the existing checkpoint, including finished answers. Requests default to waiting for the bounded attempt. A new key deliberately creates a new run. Select roles from the specified panel. Plans cap roles at ten and reserve room for synthesis fallback.
 
 Defaults: 32 provider dispatches over the run including retries/fallback, 600 seconds per attempt, three manual attempts, 1,800 output tokens per call, and 120,000 prompt characters. Installation limits are documented in `.env.example`. Pause cannot revoke remote work. A pre-dispatch receipt, crash, or transport uncertainty is not proof of provider completion; manual resume acknowledgement protects against silent duplicate work.
 
@@ -45,7 +45,7 @@ Defaults: 32 provider dispatches over the run including retries/fallback, 600 se
 | `POST /result/{id}/notes` | `title`, `status`, `next_step`, `last_step`, `blocker`, `outcome`, `outcome_rating`, CSRF. Source content stays immutable. |
 | `POST /result/{id}/organize` | Comma-separated `tags` (12 max, 40 characters each), booleans `pinned`/`archived`, CSRF. Archive is reversible. |
 
-Save success replaces only the named `.responses-header` or `.roundtable-header` via outerHTML and emits `resultSaved`. Save errors preserve that header/button and answer content. New IDs use full UUIDs or content-derived Save IDs; old short IDs remain valid. Repeat Save of the same keyed checkpoint returns the same logical record; changed checkpoint content is a separate version.
+Save success uses `HX-Retarget: closest .responses-header` or `HX-Retarget: closest .roundtable-header` with an outerHTML swap and emits `resultSaved`. The initiating Save button sits inside that header. Save errors preserve the header, button, and answer content. Repeat Save of the same keyed checkpoint returns the same record ID. A changed checkpoint creates a separate version. Legacy IDs remain valid.
 
 Note status is blank, undecided, decided, waiting, or tried. Outcome rating is blank, helped, needed_correction, not_useful, or not_tried. Limits: title 200; next/last step and blocker 2,000 each; outcome 4,000. Notes are not automatically submitted to providers or included in ordinary exports.
 

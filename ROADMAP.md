@@ -1,12 +1,13 @@
 # AI Advisors direction
 
-October 26, 2026: production-quality local personal workbench, 2.1.0 candidate. Owner automated verification, doctor checks, stopped-app backup, managed startup at localhost:8123, one-request live connectivity diagnostic, and an authorized read-only browser pass are completed. [Remediation status](docs/REMEDIATION-STATUS.md) maps every baseline F01–F24 correction and E01–E18 enhancement to source and remaining evidence.
+The 2.1.0 candidate has a November 12–13 patch for run recovery, context selection, browser response ordering, and the Paper visual system. The [November review](docs/PROJECT-REVIEW-2026-11-12.md) records the findings and remaining proposals. The [October register](docs/REMEDIATION-STATUS.md) keeps prior verification and its scope.
 
 ## Immediate sequence
 
-1. One small personal workflow using a question Ryan can assess, or one fictional case from the [quality pack](docs/QUALITY-PACK.md).
-2. Assess answer usefulness, save a new result and personal next-step note, then reload and reopen to test the save/return loop.
-3. Observe whether one saved task needs less reconstruction after a real break; live model quality, real restore rehearsal, and dictation/print remain separate observations as needed.
+1. Run the focused owner checks for the November repair patch. Review any failed race or recovery fixture before changing the same paths again.
+2. Improve offline behavior, notes, import, and backup/restore. Use temporary data for an isolated restore and recovery rehearsal.
+3. Link claims to passages, add a short decision brief, and show the conditions of each run in the comparison view.
+4. Use one [fictional case](docs/QUALITY-PACK.md) or a question Ryan can assess. Save a result and note, return after a break, and record what still needs reconstruction.
 
 ## Prepared capabilities
 

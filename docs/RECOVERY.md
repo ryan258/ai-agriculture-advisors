@@ -22,9 +22,9 @@ For an isolated inspection, copy configuration deliberately into the restored so
 
 ## Working-run recovery
 
-Runs are stored in `workbench.sqlite3` inside `CHROMADB_PATH`, separately from immutable saved results. A pre-dispatch receipt marks each attempted provider call; completed turns checkpoint immediately. If the process disappears, the next app instance shows the run as interrupted. Polling status and opening saved work do not dispatch providers.
+Runs are stored in `workbench.sqlite3` inside `CHROMADB_PATH`, separately from immutable saved results. The server records each call before sending it and records accepted output with the matching receipt in one checkpoint. If the process disappears, the next app instance shows the run as interrupted. Polling status and opening saved work read local checkpoints.
 
-Resume is manual. An in-flight call or uncertain transport may have completed remotely and requires explicit acknowledgment before another dispatch. Successful contributions are reused. Provider minimum waits, lifetime call bounds, per-attempt deadlines, and attempt caps still apply. Pause stops scheduling new calls; it cannot revoke an already dispatched request or guarantee a provider charge was canceled.
+Resume is manual. The server schedules one attempt at a time for a run. An in-flight call, uncertain transport, or a response that returned before its output was saved requires acknowledgment before retry. Successful contributions are reused. If a recovered contribution changes the transcript, the earlier synthesis is marked stale until refreshed. Provider minimum waits, lifetime call bounds, per-attempt deadlines, and attempt caps still apply. Pause stops scheduling new calls after the current work.
 
 When a call/attempt cap is reached, save the partial result and prepare a smaller linked follow-up. Partial generated content stays visibly partial. Saving a later checkpoint creates a new immutable version; repeat Save of the same checkpoint returns the same logical result ID.
 

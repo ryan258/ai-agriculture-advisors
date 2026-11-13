@@ -2,7 +2,7 @@
 
 A local, single-user workbench for examining a question from several AI perspectives, preserving the evidence and decision, and returning with little repeated input. Professional quality here means reliable personal work: deliberate provider calls, recoverable progress, complete records, and accessible controls.
 
-**Current state — October 26, 2026:** the 2.1.0 candidate includes a broad repair and workflow patch. **Owner verification passed:** the targeted save/import regression, typing across 11 source files, all 17 headless JavaScript checks, configuration/dependency diagnostics, stopped-app backup, managed startup at localhost:8123, and a one-request live provider connectivity diagnostic. An authorized read-only browser pass also verified page loading, saved-history search/reopen, reload return points, keyboard navigation, and clean console output after four small UI corrections. Actual write/recovery, synthesis-model and answer quality, dictation/print, and broader personal acceptance remain pending. The authoritative correction/enhancement and verification register is [Remediation status](docs/REMEDIATION-STATUS.md). The [original review](docs/PROJECT-REVIEW-2026-10-25.md) is a dated baseline; its earlier passing checks do not validate this patch.
+**November 13, 2026.** The 2.1.0 candidate includes repairs for run recovery, context selection, delayed browser responses, and adoption of the Paper visual system. Focused owner verification is pending. See the [November review and priorities](docs/PROJECT-REVIEW-2026-11-12.md) and the [October verification record](docs/REMEDIATION-STATUS.md#owner-returned-verification).
 
 ## Start or resume locally
 
@@ -39,9 +39,9 @@ Backups contain saved answers, personal notes, the run journal, reusable assets,
 ## A useful work loop
 
 1. Choose a built-in panel and advisors. Enter one question or select a reusable starter. Optional task fields capture goal, decision, constraints, location/date, deliverable, and background.
-2. Add only the source passages you want sent. Each gets a stable local ID such as `S1`. A URL is a reference, not opened evidence. Local `.txt`/`.md` previews require explicit excerpt selection.
-3. Review the displayed models, planned calls, and limits. Submit individual answers or a roundtable. One round is the UI default. These actions send the selected input to your provider.
-4. Completed contributions checkpoint to a local working-run journal. Pause prevents new calls after currently dispatched work. Closing the page does not cancel a background run. After application interruption, recovery is manual; ambiguous calls require acknowledgement because remote work may have completed.
+2. Add only the source passages you want to use. Each gets a local ID such as `S1`. A URL is a reference to the supplied passage. For a local `.txt` or `.md` file, select an excerpt in the preview.
+3. Check the displayed provider, models, planned calls, and included context. Choose to include optional context for the current question. Changing or restoring the question requires making that choice again. Submit individual answers or a roundtable. The roundtable starts with one round by default.
+4. Completed contributions checkpoint to the local working-run journal. The server can keep working while the page is closed. Use Pause to stop upcoming calls and Resume to continue. If the server cannot match an earlier provider response to a saved answer, the app asks you to acknowledge the risk of repeating the call.
 5. Save the checkpoint when ready. Save retries are idempotent for the same run state. Reopen, bookmark, tag, pin, archive reversibly, or record a personal next step and outcome. Notes are separate from generated answers and are excluded from ordinary exports.
 6. A linked follow-up previews optional carried context, a bounded prior-result excerpt, and the recorded outcome. Retrying missing answers retains successful text and creates a new saved version linked to the parent.
 
@@ -64,9 +64,9 @@ Execution receipts distinguish configured model IDs from returned provider/model
 
 ## Accessible controls
 
-The Candlelight palette remains centralized in `static/css/theme.css`. Meaningful small text uses the lighter secondary text color. Markdown tables retain semantic table elements. Live announcements report milestones; elapsed seconds are visual only. All main actions have visible controls; shortcuts are Alt+Q (question), Alt+F (search), Alt+S (save visible notes/result), and Alt+R (resume). Browser/OS shortcuts may take priority.
+The workbench uses the [Paper palette](docs/brand/VISUAL-SYSTEM.md#color-roles-and-measured-contrast) from [theme.css](static/css/theme.css). Meaningful small text uses the secondary ink color. Glyphs accompany visible labels. Markdown tables retain semantic table elements. Live announcements report milestones, and elapsed seconds are visual only. Shortcuts are Alt+Q (question), Alt+F (search), Alt+S (save visible notes/result), and Alt+R (resume). Browser/OS shortcuts may take priority.
 
-Questions, selected task context, and per-result note drafts can be retained in this browser. Notes become durable application records when **Save personal notes** succeeds. Navigation restores unsaved note drafts; when browser storage is unavailable, opening another result is blocked until the unsafe draft is saved or explicitly discarded. Storage is convenience recovery, not a backup or encrypted vault. Clear controls remove local drafts deliberately. A focused keyboard/dictation/print observation for this patch remains pending.
+The browser can retain the question, run plan, optional context, and per-result note drafts. Use **Save personal notes** to add notes to the saved record. If browser storage is unavailable, save the edits or choose **Discard unsaved note edits** before opening another result. **Copy all personal notes** lets you take the draft with you first. Keyboard, dictation, and print observations for this patch remain pending.
 
 ## Configuration and limits
 
@@ -97,6 +97,6 @@ Ryan runs the checks for this accumulated patch. This command uses temporary sto
 
 It stops at the first failed gate. Return the failure output for repair. Node is development tooling for headless JS checks only; the application has no Node runtime/build dependency. [CONTRIBUTING.md](CONTRIBUTING.md) describes narrower owner-run checks.
 
-To rerun one corrected Python test and continue through the typing and JavaScript gates, use `./advisors check --target tests/test_harmony.py::test_source_ids_and_disagreements_resolve_only_to_captured_evidence`. The optional target can be a pytest file or node; omitting it runs the full Python suite.
+Use `./advisors check --target PATH_OR_PYTEST_NODE` to choose one Python file or test and continue through typing and JavaScript. Repeat `--target` to include related files. Omitting the option runs the full Python suite.
 
 The implementation uses FastAPI, Jinja2, vendored HTMX/Marked/DOMPurify, vanilla JS/CSS, ChromaDB for saved results, and stdlib SQLite for working state. No new Python runtime dependency was added. New history writes use `query_history_v3` with inert explicit embeddings; `query_history` remains readable without migration. See [architecture](docs/architecture/boundaries.md), [API](API.md), [recovery](docs/RECOVERY.md), and [current remediation status](docs/REMEDIATION-STATUS.md).

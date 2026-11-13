@@ -1,6 +1,6 @@
 # AI Advisors Personal Use and Restart Check
 
-**Current state — October 26, 2026:** owner automated continuation, doctor checks, stopped-app backup, managed startup, live connectivity diagnostic, and an authorized read-only browser pass completed; broader personal acceptance trial pending. See [Recovery](RECOVERY.md) and [Remediation status](REMEDIATION-STATUS.md).
+**Current state — November 13, 2026:** November repair patch incorporates run recovery locks, task context draft isolation, delayed response protection, and the Paper visual system. Owner verification pending. See [Recovery](RECOVERY.md), [November review](PROJECT-REVIEW-2026-11-12.md), and [Remediation status](REMEDIATION-STATUS.md).
 
 
 The remaining month of engineering work is implemented locally. This is one focused way to check whether the resulting loop works with Ryan's normal input and reading methods. It does not require thirty consecutive days or a new model discussion.

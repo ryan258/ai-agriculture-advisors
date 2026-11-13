@@ -34,12 +34,10 @@
 - `lib/` does NOT import `fastapi` (unless for Pydantic models).
 - Code must be portable.
 
-### 3. Visual Compliance (Candlelight)
+### 3. Visual Compliance (Paper)
 
-- Themes are non-negotiable.
-- Bg: `#121212` | Bg-2: `#1A1A1A` | Bg-3: `#242424`.
-- Text: `#EBD2BE` | Text-2: `#A6ACCD` | Text-Muted: `#6B7280`.
-- Accent: `#A6ACCD` | Success: `#98C379` | Error: `#E06C75` | Warning: `#F59E0B`.
+- Use the Paper palette for the workbench and HTML briefs. Follow the [visual system](docs/brand/VISUAL-SYSTEM.md) and share the tokens in [theme.css](static/css/theme.css).
+- Preserve keyboard shortcuts, visible labels and focus indicators, and live status announcements.
 
 ## Review Method (Terminal Report)
 
@@ -49,7 +47,7 @@
 [ ] **No-Bloat**: (Did I see a package.json? Did I see a Dockerfile?)
 [ ] **Arsenal**: (Is logic trapped in routes?)
 [ ] **Types**: (Are we guessing types?)
-[ ] **Candlelight**: (Is it bright white?)
+[ ] **Paper**: Check palette roles, text contrast, visible focus, and labeled controls.
 
 **REQUIRED FIXES**:
 

@@ -2,7 +2,25 @@
 
 Notable changes to AI Advisors. Entries below 2.1.0 retain the project's earlier name and history.
 
-## [Unreleased] — October 25 repair and local workflow expansion (verified October 26, 2026)
+## [Unreleased] — November 12–13, 2026 repair and Paper visual update
+
+Targeted verification completed for run recovery, task context isolation, delayed browser response ordering, and Paper visual system integration. Focused owner verification pending.
+
+### Added
+- Single-admission resume locking (`_admit_resume`) and write serialization (`await_durable_write`) in `lib/services/run_service.py` to prevent duplicate provider dispatches and write races.
+- Pre-dispatch receipts tracking (`pending_receipts`, `dispatched_receipt_count`) and explicit acknowledgement flow for ambiguous or unconfirmed remote attempts.
+- Stale synthesis tracking and synthesis input fingerprinting (`synthesis_input_sha256`) in `lib/services/roundtable_service.py` and `lib/storage/history_store.py`.
+- Task context isolation module `static/js/task-context.js` with explicit opt-in approval gates to prevent accidental leakage of private background/excerpts across queries.
+- Delayed response protection and poll-ordering guards in `static/js/workspace.js`.
+- Paper visual system tokens, accessible contrast, lockup, glyphs, and brief brand styles (`static/css/theme.css`, `static/brand/`, `docs/brand/`).
+- Targeted tests: `tests/test_repair_runs.py`, `tests/test_task_context.cjs`, and expanded `tests/test_workspace_controls.cjs`.
+
+### Changed
+- Refactored `main.py` working run rendering into `_render_working_run` with sanitized provider endpoint origin display (`_provider_destination`).
+- Updated HTMX Save target to `closest .roundtable-header` and `closest .responses-header`.
+- Streamlined `static/js/panels.js` and `static/js/workbench.js`, delegating task and draft management to `static/js/task-context.js`.
+
+## Historical — October 25 repair and local workflow expansion (verified October 26, 2026)
 
 Owner verification completed for targeted regressions, Mypy typing across 11 files, 17 headless JavaScript checks, configuration/dependency diagnostics, stopped-app backup, managed startup, live connectivity diagnostic, and an authorized read-only browser pass (with 4 UI/focus fixes). Broader personal workflow acceptance and real-data restore rehearsal remain pending. See [current remediation status](docs/REMEDIATION-STATUS.md).
 

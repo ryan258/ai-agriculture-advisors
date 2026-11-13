@@ -2,7 +2,7 @@
 
 The six cases in `lib/experts/definitions/quality_cases.json` cover missing evidence, conflicting supplied passages, unconfirmed tools, incomplete outputs, an irrelevant specialty, and unsupported current certainty. They are accessible through **Reusable starters, context, and local tools → Fictional quality cases**. Preparing a case only fills visible input. No trial has been run for this patch.
 
-Start with cleared question and task-context fields so a fictional trial cannot accidentally carry unrelated private input. Inspect the selected roles, passages, models, and call count before a deliberate Submit or Round Table. One round with two advisors plans three dispatches before bounded fallback. Do not run the whole bank automatically. A live trial requires Ryan's deliberate authorization and a small stated call budget.
+Start a new question and clear any earlier task context and excerpts. Inspect the case's roles, passages, models, and call count. If the case includes passages, select **Include this context and these sources with this question** before submitting. One round with two advisors plans three calls before fallback. Choose one case and agree on a call budget for the live trial.
 
 For a chosen case, record each dimension separately as **adequate / needs correction / unknown**, with one observed example:
 

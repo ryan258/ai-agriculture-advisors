@@ -26,14 +26,7 @@ Forbidden Tech:
    AI: Use OpenRouter compatible clients. never hardcode model names.
 2. Frontend (The Face)
    Stack: FastAPI + Jinja2 + HTMX.
-   Styling: "Candlelight Mode" ONLY.
-   Background: #121212 (Off-Black)
-   Background-2: #1A1A1A (Deep Charcoal)
-   Background-3: #242424 (Charcoal)
-   Text: #EBD2BE (Warm Beige)
-   Text-2: #A6ACCD (Lavender)
-   Text-Muted: #6B7280 (Muted Gray)
-   Accents: #A6ACCD (Lavender), #98C379 (Green), #E06C75 (Red), #F59E0B (Amber).
+   Use the [Paper visual system](docs/brand/VISUAL-SYSTEM.md) and shared [application tokens](static/css/theme.css). Preserve keyboard shortcuts, visible labels and focus indicators, and live status announcements.
    CSS: Write vanilla CSS or use a CDN link for Tailwind. NO build steps (npm/webpack).
 
 ## INTERACTION PROTOCOLS

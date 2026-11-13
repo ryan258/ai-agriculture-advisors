@@ -1,6 +1,6 @@
 # Contributing to AI Advisors
 
-This is Ryan's local personal accessibility tool. Preserve reliable saves, interruption recovery, minimal input, existing short entrypoints, and the Candlelight theme. Professional output does not imply hosted accounts, billing, roles, or a frontend rebuild.
+This is Ryan's local personal accessibility tool. Preserve reliable saves, interruption recovery, minimal input, and existing short entrypoints. Follow the [Paper visual system](docs/brand/VISUAL-SYSTEM.md) and preserve keyboard and accessibility controls. Professional output does not imply hosted accounts, billing, roles, or a frontend rebuild.
 
 Read [AGENTS.md](AGENTS.md), [current remediation status](docs/REMEDIATION-STATUS.md), and [architectural boundaries](docs/architecture/boundaries.md) before changes. Follow the current human instruction over generated guidance. Staging, commits, pushes, deployment, publication, and cross-project sync each require explicit delegation.
 
@@ -35,13 +35,19 @@ For the October 25 accumulated patch, provide Ryan the following command and let
 
 It runs the full Python regression suite because this patch spans execution, storage, routes, templates, exports, and operations; then focused mypy checks and headless JS controls/draft checks. It isolates storage and provider settings. It does not execute a browser, live model trial, real-data restore, Git operation, or GitNexus analysis. Passing it establishes only its stated automated scope.
 
-After an owner run isolates a Python failure, `./advisors check --target PATH_OR_PYTEST_NODE` limits the Python gate to that file or test and still runs the typing and JavaScript gates. Keep the previous full-suite result and the targeted continuation as separate evidence.
+`./advisors check --target PATH_OR_PYTEST_NODE` limits the Python gate and still runs the typing and JavaScript gates. Repeat `--target` to check related files in the same isolated run. Record focused and full-suite results separately.
 
-For later bounded changes, propose only the relevant owner-run selection. Example:
+For the November run recovery and browser changes, use the focused owner check below. It includes the headless browser-control fixtures.
 
 ```bash
-uv run --locked pytest -q tests/test_harmony.py tests/test_harmony_routes.py
-node --test tests/test_workspace_controls.cjs tests/test_note_drafts.cjs tests/test_retry_countdown.cjs
+./advisors check \
+  --target tests/test_repair_runs.py \
+  --target tests/test_harmony.py \
+  --target tests/test_harmony_routes.py \
+  --target tests/test_llm_client.py \
+  --target tests/test_roundtable_retry.py \
+  --target tests/test_routes.py \
+  --target tests/test_services.py
 ```
 
 Use Black for Python formatting. Add behavior regressions for consequential fixes; avoid tests that merely duplicate implementation. Keep owner-returned output dated and tied to the exact revision. Ask before browser verification and keep any authorized pass focused near completion. Live cases are separately deliberate and budgeted; see [quality pack](docs/QUALITY-PACK.md).

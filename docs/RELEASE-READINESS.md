@@ -1,6 +1,22 @@
 # AI Advisors 2.1.0 candidate
 
-## Current — October 25 repair and workflow patch (updated October 26, 2026)
+## Current — November 12–13, 2026 repair & Paper visual system candidate
+
+**November 12–13, 2026 repairs implemented and automated targeted checks passed.**
+Key improvements in this candidate:
+- **Run recovery and duplicate prevention:** Single-admission resume (`_admit_resume`), serialized durable writes (`await_durable_write`), bounded calls/attempts, and explicit acknowledgment requirements for ambiguous or in-flight provider calls (`pending_receipts`).
+- **Synthesis validity:** SHA-256 fingerprinting of synthesis inputs (`synthesis_input_sha256`), automatic stale-synthesis marking on recovered transcripts, and truthful retry boundaries.
+- **Task context isolation:** Dedicated task context draft handling (`static/js/task-context.js`) ensuring private background and excerpts are only sent when explicitly opted-in for the active input, preventing cross-question context leakage.
+- **Browser response ordering & race guards:** Guaranteed lock and unswap handling in `static/js/workspace.js` so delayed Save responses or late run polls cannot overwrite newer saved results or active views.
+- **Paper visual system & brand identity:** Clean integration of Paper visual tokens in `static/css/theme.css`, `static/css/brief.css`, brand assets in `static/brand/` and `docs/brand/`, and SVG icons with high-contrast accessibility compliance.
+
+Targeted regressions verified:
+- Python (`pytest tests/test_harmony_routes.py tests/test_repair_runs.py`): 17 passed.
+- Headless JS (`node tests/test_workspace_controls.cjs` and `node tests/test_task_context.cjs`): 19 passed.
+
+Focused owner verification remains pending. Detailed review findings are documented in [November review](PROJECT-REVIEW-2026-11-12.md).
+
+## Historical — October 25 repair and workflow patch (updated October 26, 2026)
  
  **Owner automated verification and authorized read-only browser pass completed.** Owner-run gates passed: targeted Python regressions, Mypy typing across 11 files, 17 headless JavaScript checks, configuration/dependency doctor, stopped-app backup at `.local-backups/advisors-20261026T145305Z-928b9a`, managed startup at localhost:8123, and a one-request live provider connectivity diagnostic. An authorized read-only browser pass verified loading, search/reopen, keyboard navigation, and 4 UI/focus fixes.
  
