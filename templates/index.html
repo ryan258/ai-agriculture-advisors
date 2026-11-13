@@ -1,14 +1,17 @@
 {% extends "base.html" %}
+{% from "macros/brand.html" import glyph %}
 
 {% block content %}
 <div class="container">
     <aside class="sidebar" aria-label="Advisor controls">
         <div class="sidebar-header">
-            <h1>AI Advisors</h1>
+            <h1><img class="brand-lockup" src="/static/brand/lockup.svg" width="309" height="64" alt="AI Advisors"></h1>
+            <p class="brand-kicker">See the reasoning. Keep the record.</p>
             <details><summary>Keyboard shortcuts</summary><p>Alt+Q: question. Alt+F: history search. Alt+S: save the visible notes or result. Alt+R: resume saved work. Browser or operating-system shortcuts may take priority; every action also has a visible control.</p></details>
         </div>
 
-        <form id="advisorForm" hx-post="/query" hx-target="#response" hx-swap="innerHTML" hx-indicator="#loading" hx-sync="#response:drop" aria-label="Advisor query form">
+        <form id="advisorForm" hx-post="/query" hx-target="#response" hx-swap="innerHTML" hx-indicator="#loading" hx-sync="#response:drop" aria-label="Advisor query form"
+              data-advisor-model="{{ configured_models.advisor }}" data-synthesis-model="{{ configured_models.synthesis }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="background" value="true">
             <input type="hidden" name="submission_key" id="submission-key" value="">
@@ -37,10 +40,10 @@
             <p id="panel-status" class="field-hint" role="status" aria-live="polite"></p>
 
             <label class="section-label" for="query">Ask the Advisors</label>
-            <textarea name="query" id="query" rows="5" placeholder="Enter your question..." aria-describedby="query-hint" required></textarea>
+            <textarea name="query" id="query" rows="5" maxlength="24000" placeholder="Enter your question..." aria-describedby="query-hint" required></textarea>
             <p id="query-hint" class="field-hint">Choose Submit Query for independent answers, or Round Table for a multi-round discussion among the selected experts.</p>
             <p id="draft-status" class="field-hint" role="status" aria-live="polite"></p>
-            <button type="button" id="clear-draft" class="secondary">Clear draft</button>
+            <button type="button" id="clear-draft" class="outline">{{ glyph("new-question") }} Start a new question</button>
 
             <label class="section-label" for="rounds">Roundtable Rounds</label>
             <select name="rounds" id="rounds" aria-describedby="rounds-hint">
@@ -50,18 +53,26 @@
             </select>
             <p id="rounds-hint" class="field-hint">Used only for Round Table. Start with one round.</p>
             {% include "partials/task_input.html" %}
-            <button type="button" class="outline" id="new-attempt">Allow a new run with this input</button>
-            <p id="run-plan" class="field-hint" role="status"></p>
-            <p class="field-hint">Configured models: {{ configured_models.advisor or 'not configured' }} / synthesis {{ configured_models.synthesis or 'not configured' }}. Limit {{ run_limits.calls }} calls, {{ run_limits.seconds }} seconds per attempt, {{ run_limits.output }} output tokens per call. Actual usage is recorded when returned; price is unknown.</p>
-
             <div id="suggestions" class="suggestions" aria-label="Example queries">
                 {% for suggestion in suggested_queries %}
-                <button type="button" class="chip" data-query="{{ suggestion.query }}" aria-label="Use example query: {{ suggestion.query }}">{{ suggestion.label }}</button>
+                <button type="button" class="chip" data-query="{{ suggestion.query }}">{{ suggestion.label }}</button>
                 {% endfor %}
             </div>
 
+            <div id="dispatch-plan">
+                <p id="dispatch-destination" class="field-hint preserve-text">Sending goes to {{ provider_destination or 'the configured provider' }}.</p>
+                <p id="dispatch-models" class="field-hint preserve-text">Advisor model: {{ configured_models.advisor or 'not configured' }}. Roundtable synthesis: {{ configured_models.synthesis or configured_models.advisor or 'not configured' }}.</p>
+                <p id="run-plan" class="field-hint" role="status"></p>
+                <p id="dispatch-context" class="field-hint preserve-text" role="status">Optional context is excluded unless you include it for this question.</p>
+                <div id="dispatch-context-choice" hidden>
+                    <p id="dispatch-sources" class="field-hint preserve-text"></p>
+                    <button type="button" class="outline" id="review-task-context">Review context and sources</button>
+                    <label class="check-row"><input type="checkbox" id="include-task-context" autocomplete="off" aria-describedby="dispatch-context"> Include this context and these sources with this question</label>
+                </div>
+                <p class="field-hint">Limit {{ run_limits.calls }} calls, {{ run_limits.seconds }} seconds per attempt, {{ run_limits.output }} output tokens per call. Actual usage is recorded when returned; price is unknown.</p>
+            </div>
             <div class="btn-group">
-                <button type="submit" aria-controls="response">Submit Query</button>
+                <button type="submit" aria-controls="response" aria-describedby="dispatch-destination dispatch-models dispatch-context">{{ glyph("run") }} Submit Query</button>
                 <button type="button" class="secondary"
                         hx-post="/roundtable"
                         hx-target="#response"
@@ -70,10 +81,11 @@
                         hx-sync="#response:drop"
                         hx-include="#advisorForm"
                         aria-controls="response"
-                        aria-describedby="rounds-hint">
-                    Round Table
+                        aria-describedby="rounds-hint dispatch-destination dispatch-models dispatch-context">
+                    {{ glyph("roundtable") }} Round Table
                 </button>
             </div>
+            <button type="button" class="outline" id="new-attempt">Allow a new run with this input</button>
         </form>
 
         <div class="history-section" aria-labelledby="saved-results-label">
@@ -90,7 +102,7 @@
                     <label class="check-row"><input type="checkbox" name="archived" value="true"> Show archived work</label>
                 </details>
                 <div class="btn-group">
-                    <button type="submit">Search</button>
+                    <button type="submit">{{ glyph("search-results") }} Search</button>
                     <button type="button" class="outline" id="clear-history-search">Clear search</button>
                 </div>
             </form>
@@ -102,7 +114,7 @@
 
     <main class="main" id="main-content" tabindex="-1">
         <section id="resumePanel" hx-get="/resume" hx-trigger="load" hx-swap="innerHTML" hx-sync="this:replace" aria-label="Continue saved work"></section>
-        <details class="card"><summary>Working runs and interruption recovery</summary><div id="runs-list" hx-get="/runs" hx-trigger="load, resultSaved from:body" hx-swap="innerHTML"></div></details>
+        <details class="card"><summary>Working runs and interruption recovery</summary><div id="runs-list" hx-get="/runs" hx-trigger="load, runChanged from:body" hx-swap="innerHTML" hx-sync="this:replace"></div></details>
         <details class="card"><summary>Reusable starters, context, and local tools</summary><div id="personal-library" hx-get="/library" hx-trigger="load" hx-swap="innerHTML"></div></details>
         <div id="operation-status" role="alert"></div>
         <div id="loading" class="htmx-indicator" role="status" aria-live="polite">
@@ -125,6 +137,6 @@
 
 <script id="panel-data" type="application/json">{{ panels | tojson }}</script>
 <script id="advisor-data" type="application/json">{{ experts | tojson }}</script>
-<script id="run-limits" type="application/json">{{ run_limits | tojson }}</script>
 <script src="/static/js/panels.js" defer></script>
+<script src="/static/js/task-context.js" defer></script>
 {% endblock %}

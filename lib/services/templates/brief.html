@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ brief.title }} | {{ brief.publication_label }}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/theme.css">
     <link rel="stylesheet" href="/static/css/brief.css">
 </head>
 <body>
     <main class="brief-layout">
         <section class="brief-hero">
+            <img class="brief-lockup" src="/static/brand/lockup.svg" width="180" height="37" alt="">
             <p class="brief-eyebrow">{{ brief.header_label }} | {{ brief.organization }}</p>
             <h1>{{ brief.title }}</h1>
             {% if brief.governing_question and brief.governing_question != brief.title %}

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The AI Advisors action, evidence, status, and advisor panel glyphs.">
+    <title>Glyph gallery · AI Advisors</title>
+    <style>
+:root {
+    color-scheme: light;
+    --paper: #F3E9DB;
+    --lifted: #FCF6EC;
+    --ink: #24211F;
+    --secondary: #534943;
+    --accent: #4B5279;
+    --line: #CAC0B4;
+    --dark: #1A1A1A;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; color: var(--ink); background: var(--paper);
+    font: 1rem/1.55 Inter, system-ui, -apple-system, sans-serif; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline: .17rem solid var(--accent); outline-offset: .22rem; }
+.skip { position: absolute; inset: 0 auto auto 0; padding: .7rem 1rem;
+    background: var(--lifted); transform: translateY(-150%); }
+.skip:focus { transform: translateY(0); }
+.wrap { width: min(74rem, 100%); padding: 0 clamp(1rem, 5vw, 4rem); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+.masthead { padding-top: 1.4rem; padding-bottom: 1.4rem; }
+.masthead a { font-weight: 700; }
+.intro { padding-top: clamp(1.8rem, 6vw, 4.5rem); padding-bottom: 1.8rem; }
+h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.06; }
+h1 { margin: 0; font-size: clamp(2.8rem, 9vw, 6.4rem); letter-spacing: -.035em; }
+h2 { margin: 0; font-size: clamp(2rem, 4.2vw, 3.35rem); letter-spacing: -.02em; }
+h3 { font-size: 1.06rem; margin: 0; line-height: 1.3; }
+.intro p { max-width: 48ch; font-size: 1.15rem; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: center; }
+.links a { display: inline-block; padding: .65rem 0; }
+.legend { display: flex; flex-wrap: wrap; gap: .75rem 1.3rem; margin: 0; padding: 0;
+    list-style: none; color: var(--secondary); font-size: .94rem; }
+.legend li { display: flex; gap: .5rem; align-items: center; }
+.swatch { width: 1.1rem; height: 1.1rem; border: 1px solid var(--secondary); }
+.swatch.dark { background: var(--dark); }
+.swatch.light { background: var(--lifted); }
+main section { padding: clamp(1.8rem, 4vw, 3.1rem) 0; border-top: 1px solid var(--line); }
+.section-heading p { color: var(--secondary); margin: .7rem 0 1.15rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.glyph { border: 1px solid var(--line); display: flex; flex-direction: column; background: var(--lifted); }
+.samples { display: flex; border-bottom: 1px solid var(--line); }
+.samples > div { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 5rem; }
+.samples svg { display: block; width: 2.2rem; height: 2.2rem; }
+.samples .candlelight { background: var(--dark); }
+.samples .paper { background: var(--lifted); }
+.caption { flex: 1; display: flex; flex-direction: column; padding: 1rem 1rem .55rem; }
+.caption p { margin: .42rem 0 .8rem; color: var(--secondary); }
+.caption a { margin-top: auto; align-self: flex-start; padding: .6rem .45rem .6rem 0; font-weight: 700; }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-top: 1rem; padding-bottom: 1.8rem; }
+@media print {
+    body { background: white; }
+    .wrap { width: auto; padding: 0; }
+    header, footer, .links, .caption a, .skip { display: none; }
+    .intro { padding-top: 0; }
+    h1 { font-size: 40pt; }
+    h2 { font-size: 24pt; break-after: avoid; }
+    main section { break-inside: avoid; padding: 1rem 0; }
+    .grid { display: block; }
+    .glyph { display: inline-block; width: 31.5%; vertical-align: top;
+        margin: 0 .32rem .45rem 0; break-inside: avoid; font-size: 10pt; }
+    .caption { display: block; padding: .5rem .55rem .4rem; }
+    .caption p { margin: .25rem 0; }
+    .samples > div { min-height: 2.55rem; }
+    .samples svg { width: 1.65rem; height: 1.65rem; }
+    .samples, .swatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to glyphs</a>
+    <header>
+        <nav class="wrap masthead" aria-label="Brand kit">
+            <a href="index.html">AI Advisors brand kit</a>
+        </nav>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+        <div class="intro">
+            <h1>Glyph gallery</h1>
+            <p>Download individual SVGs or use the sprite. Pair the glyph with a label in the app and in demos.</p>
+            <nav class="links" aria-label="Glyph sections and downloads">
+                <a href="#work">Work</a>
+                <a href="#evidence">Evidence and records</a>
+                <a href="#status">Provider and status</a>
+                <a href="#panels">Advisor panels</a>
+                <a href="assets/glyphs/glyph-sprite.svg" download>Download sprite</a>
+                <a href="GLYPHS.md">Usage guide</a>
+            </nav>
+            <ul class="legend" aria-label="Preview colors">
+                <li><span class="swatch dark" aria-hidden="true"></span>Candlelight, left</li>
+                <li><span class="swatch light" aria-hidden="true"></span>Paper, right</li>
+            </ul>
+        </div>
+        <section id="work" aria-labelledby="work-title">
+            <div class="section-heading">
+                <h2 id="work-title">Work</h2>
+                <p>Ask, run, pause, and return.</p>
+            </div>
+            <div class="grid">
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 18H9l-4 3v-3H3.5V4.5h17v7"/><path d="M18 14v7m-3.5-3.5h7"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 18H9l-4 3v-3H3.5V4.5h17v7"/><path d="M18 14v7m-3.5-3.5h7"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>New question</h3>
+                    <p>Open a fresh question draft.</p>
+                    <a href="assets/glyphs/new-question.svg" download aria-label="Download New question SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 4.5 11 7.5-11 7.5z"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 4.5 11 7.5-11 7.5z"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Run</h3>
+                    <p>Start the planned advisor requests.</p>
+                    <a href="assets/glyphs/run.svg" download aria-label="Download Run SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.65"/><circle cx="5.4" cy="17.1" r="1.65"/><circle cx="18.6" cy="17.1" r="1.65"/><path d="M8.5 8.6A5.5 5.5 0 0 0 6.7 13m10.6 0a5.5 5.5 0 0 0-1.8-4.4m-6.2 9.9a5.5 5.5 0 0 0 5.4 0"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.65"/><circle cx="5.4" cy="17.1" r="1.65"/><circle cx="18.6" cy="17.1" r="1.65"/><path d="M8.5 8.6A5.5 5.5 0 0 0 6.7 13m10.6 0a5.5 5.5 0 0 0-1.8-4.4m-6.2 9.9a5.5 5.5 0 0 0 5.4 0"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Roundtable</h3>
+                    <p>Choose or start a roundtable discussion.</p>
+                    <a href="assets/glyphs/roundtable.svg" download aria-label="Download Roundtable SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Pause</h3>
+                    <p>Pause after the current request.</p>
+                    <a href="assets/glyphs/pause.svg" download aria-label="Download Pause SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 9h4m-4 6h4m4-9.5 8.5 6.5-8.5 6.5z"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 9h4m-4 6h4m4-9.5 8.5 6.5-8.5 6.5z"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Resume</h3>
+                    <p>Continue unfinished work or reopen a saved result.</p>
+                    <a href="assets/glyphs/resume.svg" download aria-label="Download Resume SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h12l4 4v12H4zM8 4v6h7V4M8 20v-5h8v5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h12l4 4v12H4zM8 4v6h7V4M8 20v-5h8v5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Save result</h3>
+                    <p>Write the result to local saved history.</p>
+                    <a href="assets/glyphs/save-result.svg" download aria-label="Download Save result SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Search results</h3>
+                    <p>Find a record in Saved Results.</p>
+                    <a href="assets/glyphs/search-results.svg" download aria-label="Download Search results SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5v11m-4-4 4 4 4-4M4 15.5V20h16v-4.5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5v11m-4-4 4 4 4-4M4 15.5V20h16v-4.5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Export record</h3>
+                    <p>Download the named record or brief.</p>
+                    <a href="assets/glyphs/export-record.svg" download aria-label="Download Export record SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 4h11v16l-5.5-4-5.5 4z"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 4h11v16l-5.5-4-5.5 4z"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Bookmark</h3>
+                    <p>Open a stable local link to a saved result.</p>
+                    <a href="assets/glyphs/bookmark.svg" download aria-label="Download Bookmark SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            </div>
+        </section>
+        <section id="evidence" aria-labelledby="evidence-title">
+            <div class="section-heading">
+                <h2 id="evidence-title">Evidence and records</h2>
+                <p>Identify what a result draws on and what you can inspect.</p>
+            </div>
+            <div class="grid">
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 3.5H14l4.5 4.5v12.5h-13zM14 3.5V8h4.5M9 11.5h6M9 15h6"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 3.5H14l4.5 4.5v12.5h-13zM14 3.5V8h4.5M9 11.5h6M9 15h6"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Source excerpt</h3>
+                    <p>Identify the passage supplied for a question.</p>
+                    <a href="assets/glyphs/source-excerpt.svg" download aria-label="Download Source excerpt SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.3 14.7 5.4-5.4m-6.9 1.1-2.2 2.2a4.05 4.05 0 0 0 5.7 5.7l2.2-2.2m-3-8.2 2.2-2.2a4.05 4.05 0 0 1 5.7 5.7l-2.2 2.2"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.3 14.7 5.4-5.4m-6.9 1.1-2.2 2.2a4.05 4.05 0 0 0 5.7 5.7l2.2-2.2m-3-8.2 2.2-2.2a4.05 4.05 0 0 1 5.7 5.7l-2.2 2.2"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Source link</h3>
+                    <p>Open a named reference linked to an excerpt.</p>
+                    <a href="assets/glyphs/source-link.svg" download aria-label="Download Source link SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Compare results</h3>
+                    <p>Open two saved results side by side.</p>
+                    <a href="assets/glyphs/compare-results.svg" download aria-label="Download Compare results SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h15.5m-4-4 4 4-4 4M20 16H4.5m4-4-4 4 4 4"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h15.5m-4-4 4 4-4 4M20 16H4.5m4-4-4 4 4 4"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Disagreement</h3>
+                    <p>Identify a material difference between advisor perspectives.</p>
+                    <a href="assets/glyphs/disagreement.svg" download aria-label="Download Disagreement SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5H5.5v-17H14l4.5 4.5M14 3.5V8h4.5M9 11.5h3m-3 4h1.5m3.4-2.1a3 3 0 1 1 5 2.2c-.8.6-2 .9-2 2.4"/><circle cx="16.9" cy="20.6" r=".9" fill="#F59E0B" stroke="none"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#81540C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5H5.5v-17H14l4.5 4.5M14 3.5V8h4.5M9 11.5h3m-3 4h1.5m3.4-2.1a3 3 0 1 1 5 2.2c-.8.6-2 .9-2 2.4"/><circle cx="16.9" cy="20.6" r=".9" fill="#81540C" stroke="none"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Missing evidence</h3>
+                    <p>Identify an observation or source still needed.</p>
+                    <a href="assets/glyphs/missing-evidence.svg" download aria-label="Download Missing evidence SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4.5v14.5h14V14m-11 2h4l8.7-8.7-4-4L7.5 12zM14.2 5.3l4 4"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4.5v14.5h14V14m-11 2h4l8.7-8.7-4-4L7.5 12zM14.2 5.3l4 4"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Personal note</h3>
+                    <p>Identify a note or outcome written by the user.</p>
+                    <a href="assets/glyphs/personal-note.svg" download aria-label="Download Personal note SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            </div>
+        </section>
+        <section id="status" aria-labelledby="status-title">
+            <div class="section-heading">
+                <h2 id="status-title">Provider and status</h2>
+                <p>Pair each operational state with a specific label.</p>
+            </div>
+            <div class="grid">
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v4m6-4v4m-8 0h10v3.5a5 5 0 0 1-5 5v3.5m-5-12v3.5a5 5 0 0 0 5 5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v4m6-4v4m-8 0h10v3.5a5 5 0 0 1-5 5v3.5m-5-12v3.5a5 5 0 0 0 5 5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Provider</h3>
+                    <p>Identify the configured endpoint or request details.</p>
+                    <a href="assets/glyphs/provider.svg" download aria-label="Download Provider SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#98C379" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25"/><path d="m8.3 12.1 2.5 2.5 4.9-5.2"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#3F612D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25"/><path d="m8.3 12.1 2.5 2.5 4.9-5.2"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Complete</h3>
+                    <p>Identify an operation whose completion is confirmed.</p>
+                    <a href="assets/glyphs/complete.svg" download aria-label="Download Complete SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.3 8a8.35 8.35 0 1 0 .5 6.6"/><circle cx="9.4" cy="12" r=".85" fill="#A6ACCD" stroke="none"/><circle cx="14.6" cy="12" r=".85" fill="#A6ACCD" stroke="none"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.3 8a8.35 8.35 0 1 0 .5 6.6"/><circle cx="9.4" cy="12" r=".85" fill="#4B5279" stroke="none"/><circle cx="14.6" cy="12" r=".85" fill="#4B5279" stroke="none"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Working</h3>
+                    <p>Identify an active operation with pending work.</p>
+                    <a href="assets/glyphs/working.svg" download aria-label="Download Working SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.15 4.5a.98.98 0 0 1 1.7 0l7.5 13A1 1 0 0 1 19.5 19h-15a1 1 0 0 1-.85-1.5zM12 9v4.5"/><circle cx="12" cy="16.25" r=".9" fill="#F59E0B" stroke="none"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#81540C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.15 4.5a.98.98 0 0 1 1.7 0l7.5 13A1 1 0 0 1 19.5 19h-15a1 1 0 0 1-.85-1.5zM12 9v4.5"/><circle cx="12" cy="16.25" r=".9" fill="#81540C" stroke="none"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Attention</h3>
+                    <p>Identify a recoverable issue or a choice requiring review.</p>
+                    <a href="assets/glyphs/attention.svg" download aria-label="Download Attention SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#E06C75" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 3.75-4.75 4.75v7l4.75 4.75h7l4.75-4.75v-7L15.5 3.75zM9.3 9.3l5.4 5.4m0-5.4-5.4 5.4"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#8C342F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 3.75-4.75 4.75v7l4.75 4.75h7l4.75-4.75v-7L15.5 3.75zM9.3 9.3l5.4 5.4m0-5.4-5.4 5.4"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Error</h3>
+                    <p>Identify a known failure and point to recovery.</p>
+                    <a href="assets/glyphs/error.svg" download aria-label="Download Error SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v1m6-1v4m-2 0h4v3.5c0 .7-.15 1.35-.4 1.95M7 9v2.5a5 5 0 0 0 5 5v3.5m0-3.5c.6 0 1.15-.1 1.7-.3M3.75 3.75l16.5 16.5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v1m6-1v4m-2 0h4v3.5c0 .7-.15 1.35-.4 1.95M7 9v2.5a5 5 0 0 0 5 5v3.5m0-3.5c.6 0 1.15-.1 1.7-.3M3.75 3.75l16.5 16.5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Provider offline</h3>
+                    <p>Identify deliberate offline mode.</p>
+                    <a href="assets/glyphs/provider-offline.svg" download aria-label="Download Provider offline SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            </div>
+        </section>
+        <section id="panels" aria-labelledby="panels-title">
+            <div class="section-heading">
+                <h2 id="panels-title">Advisor panels</h2>
+                <p>Use each panel glyph with its catalog label.</p>
+            </div>
+            <div class="grid">
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 13v-2.5M12 9.5C12 6.25 14.1 4.5 17.75 4.5C17.75 8 15.75 10 12 9.5ZM12 10.5C8.4 10.75 6.25 9 6.25 6C10 6 12 7.5 12 10.5ZM4 16c5.8-3 10.2-3 16 0M4 20c5.8-3 10.2-3 16 0"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 13v-2.5M12 9.5C12 6.25 14.1 4.5 17.75 4.5C17.75 8 15.75 10 12 9.5ZM12 10.5C8.4 10.75 6.25 9 6.25 6C10 6 12 7.5 12 10.5ZM4 16c5.8-3 10.2-3 16 0M4 20c5.8-3 10.2-3 16 0"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Agriculture</h3>
+                    <p>Crop science, farm practices, water, climate, and markets.</p>
+                    <a href="assets/glyphs/agriculture.svg" download aria-label="Download Agriculture SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 7-4 5 4 5m9-10 4 5-4 5M14 5l-4 14"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7.5 7-4 5 4 5m9-10 4 5-4 5M14 5l-4 14"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Software</h3>
+                    <p>Software design, implementation, testing, security, and accessibility.</p>
+                    <a href="assets/glyphs/software.svg" download aria-label="Download Software SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="9.5" width="5" height="5" rx="1"/><rect x="15.5" y="4" width="5" height="5" rx="1"/><rect x="15.5" y="15" width="5" height="5" rx="1"/><path d="M8.5 12H12m0-5.5v11m0-11h3.5m-3.5 11h3.5"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="9.5" width="5" height="5" rx="1"/><rect x="15.5" y="4" width="5" height="5" rx="1"/><rect x="15.5" y="15" width="5" height="5" rx="1"/><path d="M8.5 12H12m0-5.5v11m0-11h3.5m-3.5 11h3.5"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>AI Workflow &amp; Delegation</h3>
+                    <p>Plan and review what to delegate to AI.</p>
+                    <a href="assets/glyphs/ai-workflow.svg" download aria-label="Download AI Workflow &amp; Delegation SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 4v6m0 4v6M12 4v10m0 4v2m6.5-16v2m0 4v10M3.5 10h4v4h-4zM10 14h4v4h-4zM16.5 6h4v4h-4z"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 4v6m0 4v6M12 4v10m0 4v2m6.5-16v2m0 4v10M3.5 10h4v4h-4zM10 14h4v4h-4zM16.5 6h4v4h-4z"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Accessibility &amp; Effort</h3>
+                    <p>Reduce input, handoffs, and everyday effort.</p>
+                    <a href="assets/glyphs/accessibility-effort.svg" download aria-label="Download Accessibility &amp; Effort SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            <article class="glyph">
+                <div class="samples" aria-hidden="true">
+                    <div class="candlelight"><svg viewBox="0 0 24 24" fill="none" stroke="#A6ACCD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M8 19.5h8M4.5 6.5h15M5.5 7l-2.5 7h5zM18.5 7 16 14h5z"/></svg></div>
+                    <div class="paper"><svg viewBox="0 0 24 24" fill="none" stroke="#4B5279" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M8 19.5h8M4.5 6.5h15M5.5 7l-2.5 7h5zM18.5 7 16 14h5z"/></svg></div>
+                </div>
+                <div class="caption">
+                    <h3>Evidence &amp; Judgment</h3>
+                    <p>Examine evidence, competing explanations, and uncertainty.</p>
+                    <a href="assets/glyphs/evidence-judgment.svg" download aria-label="Download Evidence &amp; Judgment SVG">SVG <span aria-hidden="true">↓</span></a>
+                </div>
+            </article>
+            </div>
+        </section>
+    </main>
+    <footer><div class="wrap"><a href="GLYPHS.md">Glyph usage and accessibility</a></div></footer>
+</body>
+</html>

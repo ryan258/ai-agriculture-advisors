@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336">
+  <title>Field lines pattern</title>
+  <g fill="none" stroke="#A6ACCD" stroke-width="2" opacity=".6">
+    <path d="M-70 82H99C173 82 226 75 298 25L404-49h418"/>
+    <path d="M-60 137h176c76 0 139-12 205-57L444-7h350"/>
+    <path d="M-60 192h195c79 0 152-15 216-60L479 43h313"/>
+    <path d="M-58 247h213c82 0 159-15 225-60L513 92h288"/>
+    <path d="M-55 302h230c87 0 169-16 234-61l140-99h256"/>
+    <path d="M-54 357h249c90 0 176-15 243-62l147-103h231"/>
+  </g>
+  <rect x="688" y="184" width="16" height="16" rx="3" fill="#EBD2BE"/>
+</svg>

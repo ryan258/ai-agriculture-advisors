@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="glyph-new-question" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.5 18H9l-4 3v-3H3.5V4.5h17v7"/><path d="M18 14v7m-3.5-3.5h7"/>
+  </symbol>
+  <symbol id="glyph-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8 4.5 11 7.5-11 7.5z"/>
+  </symbol>
+  <symbol id="glyph-roundtable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="5" r="1.65"/><circle cx="5.4" cy="17.1" r="1.65"/><circle cx="18.6" cy="17.1" r="1.65"/><path d="M8.5 8.6A5.5 5.5 0 0 0 6.7 13m10.6 0a5.5 5.5 0 0 0-1.8-4.4m-6.2 9.9a5.5 5.5 0 0 0 5.4 0"/>
+  </symbol>
+  <symbol id="glyph-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/>
+  </symbol>
+  <symbol id="glyph-resume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 9h4m-4 6h4m4-9.5 8.5 6.5-8.5 6.5z"/>
+  </symbol>
+  <symbol id="glyph-save-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h12l4 4v12H4zM8 4v6h7V4M8 20v-5h8v5"/>
+  </symbol>
+  <symbol id="glyph-search-results" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5"/>
+  </symbol>
+  <symbol id="glyph-export-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5v11m-4-4 4 4 4-4M4 15.5V20h16v-4.5"/>
+  </symbol>
+  <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 4h11v16l-5.5-4-5.5 4z"/>
+  </symbol>
+  <symbol id="glyph-source-excerpt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 3.5H14l4.5 4.5v12.5h-13zM14 3.5V8h4.5M9 11.5h6M9 15h6"/>
+  </symbol>
+  <symbol id="glyph-source-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9.3 14.7 5.4-5.4m-6.9 1.1-2.2 2.2a4.05 4.05 0 0 0 5.7 5.7l2.2-2.2m-3-8.2 2.2-2.2a4.05 4.05 0 0 1 5.7 5.7l-2.2 2.2"/>
+  </symbol>
+  <symbol id="glyph-compare-results" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/>
+  </symbol>
+  <symbol id="glyph-disagreement" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h15.5m-4-4 4 4-4 4M20 16H4.5m4-4-4 4 4 4"/>
+  </symbol>
+  <symbol id="glyph-missing-evidence" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20.5H5.5v-17H14l4.5 4.5M14 3.5V8h4.5M9 11.5h3m-3 4h1.5m3.4-2.1a3 3 0 1 1 5 2.2c-.8.6-2 .9-2 2.4"/><circle cx="16.9" cy="20.6" r=".9" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="glyph-personal-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 5H4.5v14.5h14V14m-11 2h4l8.7-8.7-4-4L7.5 12zM14.2 5.3l4 4"/>
+  </symbol>
+  <symbol id="glyph-provider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4v4m6-4v4m-8 0h10v3.5a5 5 0 0 1-5 5v3.5m-5-12v3.5a5 5 0 0 0 5 5"/>
+  </symbol>
+  <symbol id="glyph-complete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.25"/><path d="m8.3 12.1 2.5 2.5 4.9-5.2"/>
+  </symbol>
+  <symbol id="glyph-working" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.3 8a8.35 8.35 0 1 0 .5 6.6"/><circle cx="9.4" cy="12" r=".85" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12" r=".85" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="glyph-attention" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11.15 4.5a.98.98 0 0 1 1.7 0l7.5 13A1 1 0 0 1 19.5 19h-15a1 1 0 0 1-.85-1.5zM12 9v4.5"/><circle cx="12" cy="16.25" r=".9" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="glyph-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8.5 3.75-4.75 4.75v7l4.75 4.75h7l4.75-4.75v-7L15.5 3.75zM9.3 9.3l5.4 5.4m0-5.4-5.4 5.4"/>
+  </symbol>
+  <symbol id="glyph-provider-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4v1m6-1v4m-2 0h4v3.5c0 .7-.15 1.35-.4 1.95M7 9v2.5a5 5 0 0 0 5 5v3.5m0-3.5c.6 0 1.15-.1 1.7-.3M3.75 3.75l16.5 16.5"/>
+  </symbol>
+  <symbol id="glyph-agriculture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 13v-2.5M12 9.5C12 6.25 14.1 4.5 17.75 4.5C17.75 8 15.75 10 12 9.5ZM12 10.5C8.4 10.75 6.25 9 6.25 6C10 6 12 7.5 12 10.5ZM4 16c5.8-3 10.2-3 16 0M4 20c5.8-3 10.2-3 16 0"/>
+  </symbol>
+  <symbol id="glyph-software" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m7.5 7-4 5 4 5m9-10 4 5-4 5M14 5l-4 14"/>
+  </symbol>
+  <symbol id="glyph-ai-workflow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="9.5" width="5" height="5" rx="1"/><rect x="15.5" y="4" width="5" height="5" rx="1"/><rect x="15.5" y="15" width="5" height="5" rx="1"/><path d="M8.5 12H12m0-5.5v11m0-11h3.5m-3.5 11h3.5"/>
+  </symbol>
+  <symbol id="glyph-accessibility-effort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 4v6m0 4v6M12 4v10m0 4v2m6.5-16v2m0 4v10M3.5 10h4v4h-4zM10 14h4v4h-4zM16.5 6h4v4h-4z"/>
+  </symbol>
+  <symbol id="glyph-evidence-judgment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4v15.5M8 19.5h8M4.5 6.5h15M5.5 7l-2.5 7h5zM18.5 7 16 14h5z"/>
+  </symbol>
+</svg>

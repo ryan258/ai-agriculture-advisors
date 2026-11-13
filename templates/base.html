@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AI Advisors{% endblock %}</title>
+    <meta name="theme-color" content="#F3E9DB">
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/theme.css">
     <link rel="stylesheet" href="/static/css/style.css">
@@ -63,8 +64,7 @@
         document.body.addEventListener('htmx:afterSwap', function(event) {
             const target = event.detail.target;
             target.querySelectorAll('.markdown-content').forEach(renderMarkdown);
-            const path = event.detail.requestConfig && event.detail.requestConfig.path || '';
-            if (target.id === 'response' && !path.startsWith('/runs/')) {
+            if (target.id === 'response') {
                 target.focus({preventScroll: true});
                 target.scrollIntoView({block: 'start'});
             }

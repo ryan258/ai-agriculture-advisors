@@ -1,7 +1,4 @@
 :root {
-    --border: rgba(235, 210, 190, 0.14);
-    --surface: linear-gradient(180deg, rgba(36, 36, 36, 0.96), rgba(26, 26, 26, 0.98));
-    --paper: #f8f4ee;
     --paper-ink: #2a241d;
     --paper-muted: #6c645c;
     --paper-line: #d8cdbf;
@@ -12,16 +9,15 @@
 }
 
 html {
-    color-scheme: dark;
+    color-scheme: light;
 }
 
 body {
     margin: 0;
-    background:
-        radial-gradient(circle at top left, rgba(166, 172, 205, 0.18), transparent 36%),
-        linear-gradient(180deg, var(--bg), #0c0c0c 60%);
+    background: var(--bg);
     color: var(--text);
-    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
     line-height: 1.6;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -30,6 +26,7 @@ body {
 .brief-layout {
     margin: 0 auto;
     max-width: 820px;
+    overflow-wrap: anywhere;
     padding: 48px 24px 72px;
 }
 
@@ -40,25 +37,22 @@ body {
 .metric-card,
 .table-shell,
 .insight-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    background: var(--bg-2);
+    border: 1px solid var(--divider);
+    border-radius: 8px;
 }
 
 .brief-hero {
+    border-top: 3px solid var(--accent);
     padding: 40px;
     margin-bottom: 24px;
 }
 
-.brief-eyebrow,
-.section-kicker,
-.metric-label,
-.label,
-.confidence,
-.brief-meta,
-th {
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+.brief-lockup {
+    display: block;
+    height: auto;
+    margin-bottom: 20px;
+    max-width: 100%;
 }
 
 .brief-eyebrow,
@@ -73,31 +67,30 @@ th {
 }
 
 .brief-hero h1,
-.section-heading h2,
-.finding-head h3 {
+.section-heading h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
     margin: 0;
     line-height: 1.1;
 }
 
 .brief-hero h1 {
+    font-size: 2rem;
     font-size: clamp(2rem, 3.4vw, 3.2rem);
     letter-spacing: -0.01em;
     max-width: 24ch;
 }
 
 .brief-question {
-    color: var(--text);
-    font-size: 1.02rem;
+    color: var(--text-2);
     font-style: italic;
     line-height: 1.5;
     margin: 18px 0 0;
     max-width: 60ch;
-    opacity: 0.82;
 }
 
 .brief-subtitle {
     color: var(--text-2);
-    font-size: 1.1rem;
     margin: 14px 0 0;
 }
 
@@ -128,12 +121,12 @@ th {
 }
 
 .insight-card {
+    background: var(--accent-soft);
     padding: 24px 28px;
     margin-bottom: 22px;
 }
 
 .insight-text {
-    font-size: 1.08rem;
     line-height: 1.7;
     margin: 0;
     max-width: 62ch;
@@ -145,7 +138,6 @@ th {
 }
 
 .summary-copy p {
-    font-size: 1rem;
     line-height: 1.75;
     margin: 0 0 16px;
 }
@@ -157,7 +149,7 @@ th {
 .metric-grid {
     display: grid;
     gap: 14px;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     margin-top: 18px;
 }
 
@@ -198,7 +190,9 @@ th {
 }
 
 .finding-head h3 {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    margin: 0;
 }
 
 .confidence {
@@ -210,7 +204,6 @@ th {
 }
 
 .finding-claim {
-    font-size: 1rem;
     line-height: 1.7;
     margin: 14px 0 10px;
     max-width: 64ch;
@@ -245,7 +238,7 @@ th {
 
 .recommendation-table th,
 .recommendation-table td {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--divider);
     padding: 14px 12px;
     text-align: left;
     vertical-align: top;
@@ -263,7 +256,7 @@ th {
 .note-grid {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
 .note-card {
@@ -275,7 +268,7 @@ th {
     column-gap: 24px;
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
     .brief-layout {
         padding: 24px 14px 40px;
     }
@@ -308,7 +301,7 @@ th {
     }
 
     .recommendation-table tr + tr {
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--divider);
     }
 }
 
@@ -354,6 +347,15 @@ th {
 
     .brief-hero {
         padding: 0.28in;
+    }
+
+    .brief-hero h1 {
+        font-size: 24pt;
+    }
+
+    .brief-lockup {
+        margin-bottom: 0.13in;
+        width: 1.5in;
     }
 
     .brief-section {
