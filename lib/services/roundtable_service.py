@@ -14,8 +14,9 @@ from lib.engine.execution import (
     checkpoint,
     current_execution,
     dispatched_question,
+    provider_step,
 )
-from lib.contracts import validate_schema
+from lib.contracts import fingerprint, validate_schema
 from .consensus_contracts import (
     decision_schema,
     normalize_extensions,
@@ -223,9 +224,24 @@ def _uses_accessibility_handoff(state: dict[str, Any]) -> bool:
     )
 
 
+def _synthesis_fingerprint(transcript: list[dict[str, Any]]) -> str:
+    return fingerprint(
+        [
+            [entry["round"], entry["role"], entry["speaker"], entry["text"]]
+            for entry in successful_entries(transcript)
+        ]
+    )
+
+
 async def retry_roundtable(value: dict[str, Any]) -> dict[str, Any]:
     """Fill only missing slots, then synthesize. Never regenerate a successful answer."""
     state = normalize_roundtable_state(value)
+    if (
+        state.get("final_answer")
+        and state.get("synthesis_input_sha256")
+        and state["synthesis_input_sha256"] != _synthesis_fingerprint(state["transcript"])
+    ):
+        state["synthesis_stale"] = True
     await checkpoint(state)
     if state["retry_at"] > time.time():
         return state
@@ -256,7 +272,6 @@ async def retry_roundtable(value: dict[str, Any]) -> dict[str, Any]:
     )
     compact_ending = bool(compact_ending or workflow_handoff or accessibility_handoff)
     state["compact_ending"] = compact_ending
-    changed = False
     for index, entry in enumerate(state["transcript"]):
         if entry["status"] == "success":
             continue
@@ -270,52 +285,52 @@ async def retry_roundtable(value: dict[str, Any]) -> dict[str, Any]:
         transcript_text = "\n".join(
             f"{item['speaker']}: {item['text']}" for item in prior
         )
-        try:
-            response = await expert.contribute_to_discussion(
-                query=dispatched_question(state["query"]),
-                transcript=transcript_text,
-                round_num=entry["round"],
-                compact_roundtable=compact_ending,
-            )
-            if not response.strip():
-                raise ValueError("Empty advisor response")
-            validate_text_citations(response)
-            state["transcript"][index] = {
-                "role": role,
-                "speaker": expert.label,
-                "round": entry["round"],
-                "text": response,
-                "status": "success",
-            }
-            changed = True
-            logger.info("Roundtable: %s contributed in round %s", role, entry["round"])
-            await checkpoint(state)
-        except Exception as error:
-            failure = failure_details(error)
-            entry.update(
-                status="failed", text=f"Error: {failure['message']}", failure=failure
-            )
-            logger.warning(
-                "Roundtable contribution failed for %s: %s", role, failure["kind"]
-            )
-            if failure["kind"] == "paused":
-                entry.update(status="pending", text="")
-                entry.pop("failure", None)
-                state["synthesis_error"] = failure
-                await checkpoint(state)
-                return state
-            await checkpoint(state)
-            if failure["kind"] == "rate_limit":
-                state["retry_at"] = failure["retry_at"]
-                state["synthesis_error"] = {
-                    "kind": "waiting",
-                    "message": "Synthesis is waiting for the rate limit to clear.",
-                }
-                state["synthesis_stale"] = bool(state.get("final_answer")) and (
-                    changed or state.get("synthesis_stale", False)
+        with provider_step(f"R{entry['round']}/{role}"):
+            try:
+                response = await expert.contribute_to_discussion(
+                    query=dispatched_question(state["query"]),
+                    transcript=transcript_text,
+                    round_num=entry["round"],
+                    compact_roundtable=compact_ending,
                 )
-                await checkpoint(state)
-                return state
+                if not response.strip():
+                    raise ValueError("Empty advisor response")
+                validate_text_citations(response)
+            except Exception as error:
+                failure = failure_details(error)
+                entry.update(
+                    status="failed", text=f"Error: {failure['message']}", failure=failure
+                )
+                logger.warning(
+                    "Roundtable contribution failed for %s: %s", role, failure["kind"]
+                )
+                if failure["kind"] == "paused":
+                    entry.update(status="pending", text="")
+                    entry.pop("failure", None)
+                    state["synthesis_error"] = failure
+                elif failure["kind"] == "rate_limit":
+                    state["retry_at"] = failure["retry_at"]
+                    state["synthesis_error"] = {
+                        "kind": "waiting",
+                        "message": "Synthesis is waiting for the rate limit to clear.",
+                    }
+                await checkpoint(state, provider_result=False)
+                if failure["kind"] in ("paused", "rate_limit"):
+                    return state
+            else:
+                state["transcript"][index] = {
+                    "role": role,
+                    "speaker": expert.label,
+                    "round": entry["round"],
+                    "text": response,
+                    "status": "success",
+                }
+                if state.get("final_answer"):
+                    state["synthesis_stale"] = True
+                logger.info(
+                    "Roundtable: %s contributed in round %s", role, entry["round"]
+                )
+                await checkpoint(state, provider_result=True)
     if not successful_entries(state["transcript"]):
         state["synthesis_error"] = {
             "kind": "waiting",
@@ -330,31 +345,32 @@ async def retry_roundtable(value: dict[str, Any]) -> dict[str, Any]:
         or settings.openrouter_model
     )
     state["synthesis_model"] = synthesis_model
-    try:
-        answer, brief = await _generate_consensus(
-            dispatched_question(state["query"]),
-            state["transcript"],
-            compact_ending=compact_ending,
-            workflow_handoff=workflow_handoff,
-            accessibility_handoff=accessibility_handoff,
-            synthesis_model=synthesis_model,
-        )
-        state.update(
-            final_answer=answer,
-            consensus_brief=brief,
-            synthesis_error=None,
-            synthesis_stale=False,
-        )
-    except Exception as error:
-        failure = failure_details(error)
-        state["synthesis_error"] = failure
-        state["synthesis_stale"] = bool(state.get("final_answer")) and (
-            changed or state.get("synthesis_stale", False)
-        )
-        if failure["kind"] == "rate_limit":
-            state["retry_at"] = failure["retry_at"]
-        logger.warning("Roundtable synthesis failed: %s", failure["kind"])
-    await checkpoint(state)
+    with provider_step("synthesis"):
+        try:
+            answer, brief = await _generate_consensus(
+                dispatched_question(state["query"]),
+                state["transcript"],
+                compact_ending=compact_ending,
+                workflow_handoff=workflow_handoff,
+                accessibility_handoff=accessibility_handoff,
+                synthesis_model=synthesis_model,
+            )
+        except Exception as error:
+            failure = failure_details(error)
+            state["synthesis_error"] = failure
+            if failure["kind"] == "rate_limit":
+                state["retry_at"] = failure["retry_at"]
+            logger.warning("Roundtable synthesis failed: %s", failure["kind"])
+            await checkpoint(state, provider_result=False)
+        else:
+            state.update(
+                final_answer=answer,
+                consensus_brief=brief,
+                synthesis_error=None,
+                synthesis_stale=False,
+                synthesis_input_sha256=_synthesis_fingerprint(state["transcript"]),
+            )
+            await checkpoint(state, provider_result=True)
     return state
 
 

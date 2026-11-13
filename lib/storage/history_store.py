@@ -152,6 +152,7 @@ class HistoryStore:
             for key in (
                 "synthesis_error",
                 "synthesis_stale",
+                "synthesis_input_sha256",
                 "retry_at",
                 "compact_ending",
                 "synthesis_model",

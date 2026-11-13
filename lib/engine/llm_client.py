@@ -11,7 +11,7 @@ from functools import lru_cache
 from typing import Any, Optional
 
 from .config import get_settings, validate_provider
-from .execution import current_execution
+from .execution import current_execution, current_step
 from lib.contracts import fingerprint, validate_schema
 
 logger = logging.getLogger(__name__)
@@ -60,11 +60,16 @@ class LLMClient:
         }
         if execution:
             execution.before_call()
+            receipt.update(attempt=execution.attempt, step=current_step.get())
             execution.receipts.append(receipt)
-            # Persist the in-flight marker before dispatch. A crash here is ambiguous.
-            await execution.checkpoint()
         started = time.monotonic()
+        dispatched = False
         try:
+            if execution:
+                # Persist the in-flight marker before dispatch. A process crash
+                # here is ambiguous. A live Pause can still prevent the send.
+                await execution.checkpoint()
+                execution.check_dispatch()
             timeout = (
                 min(
                     120.0,
@@ -75,11 +80,17 @@ class LLMClient:
                 if execution
                 else 120.0
             )
+            started = time.monotonic()
+            dispatched = True
             response = await self._get_client().post(
                 self.api_url, headers=headers, json=payload, timeout=timeout
             )
             receipt["http_status"] = response.status_code
-            receipt["status"] = "returned"
+            # The caller must persist its validated output (or known failure)
+            # before this response can safely be excluded from recovery review.
+            receipt["status"] = (
+                "returned_uncheckpointed" if response.is_success else "returned"
+            )
             try:
                 data = response.json()
                 if isinstance(data, dict):
@@ -100,7 +111,7 @@ class LLMClient:
                             "finish_reason", "unknown"
                         )
             except ValueError:
-                receipt["status"] = "invalid_json"
+                receipt["response_json_valid"] = False
             return response
         except httpx.HTTPError:
             # A transport timeout/reset cannot tell us whether the provider
@@ -108,6 +119,8 @@ class LLMClient:
             receipt["status"] = "transport_uncertain"
             raise
         finally:
+            if not dispatched:
+                receipt["status"] = "not_dispatched"
             receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
             receipt["ended_at"] = datetime.now(timezone.utc).isoformat()
             if execution:

@@ -327,7 +327,7 @@ def restore(snapshot: Path, destination: Path) -> None:
     )
 
 
-def check(target: str | None = None) -> int:
+def check(targets: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="advisors-owner-check-") as temporary:
         env = {
             **os.environ,
@@ -351,7 +351,7 @@ def check(target: str | None = None) -> int:
             print("Node unavailable; headless JavaScript verification remains pending.")
             return 1
         commands = [
-            [sys.executable, "-m", "pytest", "-q", *([target] if target else [])],
+            [sys.executable, "-m", "pytest", "-q", *(targets or [])],
             [
                 sys.executable,
                 "-m",
@@ -370,6 +370,7 @@ def check(target: str | None = None) -> int:
                 "tests/test_workspace_controls.cjs",
                 "tests/test_note_drafts.cjs",
                 "tests/test_retry_countdown.cjs",
+                "tests/test_task_context.cjs",
             ],
         ]
         for command in commands:
@@ -392,8 +393,9 @@ def main() -> int:
     parser.add_argument("--live", action="store_true")
     parser.add_argument(
         "--target",
+        action="append",
         metavar="PYTEST_NODE",
-        help="Select one pytest file or node for check; typing and JavaScript gates still run",
+        help="Select a pytest file or node for check. Repeat to select multiple targets.",
     )
     args = parser.parse_args()
     if args.target is not None and args.command != "check":

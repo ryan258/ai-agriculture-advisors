@@ -7,7 +7,12 @@ from typing import Dict, List, Any
 import httpx
 
 from lib.experts import get_expert
-from lib.engine.execution import checkpoint, current_execution, dispatched_question
+from lib.engine.execution import (
+    checkpoint,
+    current_execution,
+    dispatched_question,
+    provider_step,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -98,18 +103,23 @@ async def query_experts(query: str, roles: List[str]) -> Dict[str, Any]:
     async def one(role: str) -> Dict[str, Any]:
         if role in completed:
             return completed[role]
-        result = await query_single_expert(role, query)
-        completed[role] = result
-        retry_at = max(
-            (item.get("failure", {}).get("retry_at", 0) for item in completed.values()),
-            default=0,
-        )
-        await checkpoint(
-            {
-                "responses": [completed[r] for r in roles if r in completed],
-                "retry_at": retry_at,
-            }
-        )
+        with provider_step(f"query/{role}"):
+            result = await query_single_expert(role, query)
+            completed[role] = result
+            retry_at = max(
+                (
+                    item.get("failure", {}).get("retry_at", 0)
+                    for item in completed.values()
+                ),
+                default=0,
+            )
+            await checkpoint(
+                {
+                    "responses": [completed[r] for r in roles if r in completed],
+                    "retry_at": retry_at,
+                },
+                provider_result=not result.get("error"),
+            )
         return result
 
     tasks = [one(role) for role in roles]

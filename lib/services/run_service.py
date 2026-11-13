@@ -19,7 +19,14 @@ from lib.contracts import (
     text,
 )
 from lib.engine.config import get_settings
-from lib.engine.execution import Execution, RunStopped, current_execution
+from lib.engine.execution import (
+    Execution,
+    RunStopped,
+    await_durable_write,
+    current_execution,
+    dispatched_receipt_count,
+    pending_receipts,
+)
 from lib.storage.workspace_store import WorkspaceStore
 
 
@@ -29,6 +36,17 @@ class RunManager:
         self.tasks: dict[str, asyncio.Task[Any]] = {}
         self.executions: dict[str, Execution] = {}
         self.pause_pending: set[str] = set()
+        self._launch_lock = asyncio.Lock()
+        self._launching: set[str] = set()
+        self._resume_admissions: dict[str, asyncio.Future[None]] = {}
+
+    async def _write_queued(self, record: dict[str, Any], *, create: bool = False) -> bool:
+        write = asyncio.create_task(
+            asyncio.to_thread(
+                self.workspace.put, "run", record["id"], record, create=create
+            )
+        )
+        return await await_durable_write(write)
 
     async def create(
         self,
@@ -42,16 +60,18 @@ class RunManager:
         settings = get_settings()
         if state.get("retry_at", 0) > time.time():
             raise ValueError("The provider's minimum retry wait has not elapsed.")
-        uncertain = [
-            item
-            for item in state.get("execution_receipts", [])
-            if item.get("status") in ("in_flight", "transport_uncertain")
-        ]
+        receipts = state.get("execution_receipts", [])
+        if not isinstance(receipts, list) or any(
+            not isinstance(receipt, dict) for receipt in receipts
+        ):
+            raise ValueError("Execution receipts must be a list of records.")
+        uncertain = pending_receipts(state)
         if uncertain and not acknowledge:
             raise ValueError(
                 "Acknowledge that an interrupted call may have completed remotely before retrying this saved state."
             )
         for receipt in uncertain:
+            receipt["acknowledged_from"] = receipt["status"]
             receipt["status"] = "ambiguous_acknowledged"
         roles = state.get("roles", [])
         rounds = state.get("rounds", 1) if state["result_type"] == "roundtable" else 1
@@ -128,15 +148,22 @@ class RunManager:
             "state": state,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        created = await asyncio.to_thread(
-            self.workspace.put, "run", run_id, record, create=True
-        )
-        if not created:
-            return await self.get(run_id)
+        async with self._launch_lock:
+            self._launching.add(run_id)
+            try:
+                created = await self._write_queued(record, create=True)
+                if created:
+                    task = asyncio.create_task(self._execute(record, executor))
+                    self.tasks[run_id] = task
+            finally:
+                self._launching.discard(run_id)
+                if run_id not in self.tasks:
+                    self.pause_pending.discard(run_id)
+            if not created:
+                return await self.get(run_id)
         if background:
-            self.tasks[run_id] = asyncio.create_task(self._execute(record, executor))
             return record
-        await self._execute(record, executor)
+        await task
         return await self.get(run_id)
 
     async def _execute(
@@ -149,8 +176,9 @@ class RunManager:
         record.update(status="running", attempts=record["attempts"] + 1, error="")
 
         async def persist(updated: dict[str, Any]) -> None:
+            snapshot = {**record, "state": updated}
+            await asyncio.to_thread(self.workspace.put, "run", run_id, snapshot)
             record["state"] = copy.deepcopy(updated)
-            await asyncio.to_thread(self.workspace.put, "run", run_id, record)
 
         execution = Execution(
             state=copy.deepcopy(state),
@@ -162,6 +190,7 @@ class RunManager:
             or settings.openrouter_synthesis_model
             or settings.openrouter_model,
             receipts=copy.deepcopy(state.get("execution_receipts", [])),
+            attempt=record["attempts"],
         )
         execution.paused = run_id in self.pause_pending
         self.executions[run_id] = execution
@@ -173,6 +202,7 @@ class RunManager:
             execution.state.update(result)
             failures = (
                 result.get("synthesis_error")
+                or result.get("synthesis_stale")
                 or any(item.get("error") for item in result.get("responses", []))
                 or any(
                     item.get("status", "success") != "success"
@@ -213,23 +243,39 @@ class RunManager:
         record = await asyncio.to_thread(self.workspace.get, "run", run_id)
         if record is None:
             raise ValueError("Working run not found.")
-        if (
-            record["status"] in ("queued", "running")
-            and run_id not in self.tasks
-            and run_id not in self.executions
-        ):
-            record.update(
-                status="interrupted",
-                error="The previous process stopped. Resume is manual; an in-flight provider request may have completed remotely.",
+        if record["status"] in ("queued", "running") and not self._owns_attempt(run_id):
+            # The final write and task cleanup may finish while the first read
+            # is returning an older active snapshot.
+            latest = await asyncio.to_thread(self.workspace.get, "run", run_id)
+            if latest is None:
+                raise ValueError("Working run not found.")
+            record = latest
+            if record["status"] in ("queued", "running") and not self._owns_attempt(run_id):
+                record.update(
+                    status="interrupted",
+                    error="The previous process stopped. Resume is manual; an in-flight provider request may have completed remotely.",
+                )
+        record["ambiguous"] = bool(
+            pending_receipts(
+                record["state"],
+                interrupted=record["status"] in ("interrupted", "paused"),
             )
-        record["ambiguous"] = any(
-            item.get("status") in ("in_flight", "transport_uncertain")
-            for item in record["state"].get("execution_receipts", [])
+        )
+        record["pause_requested"] = (
+            record["status"] in ("queued", "running") and run_id in self.pause_pending
         )
         record["retry_wait"] = max(
             0, math.ceil(record["state"].get("retry_at", 0) - time.time())
         )
         return record
+
+    def _owns_attempt(self, run_id: str) -> bool:
+        task = self.tasks.get(run_id)
+        return (
+            (task is not None and not task.done())
+            or run_id in self.executions
+            or run_id in self._launching
+        )
 
     async def recent(self) -> list[dict[str, Any]]:
         rows = await asyncio.to_thread(self.workspace.list, "run", 20)
@@ -242,38 +288,73 @@ class RunManager:
         *,
         acknowledge: bool = False,
     ) -> dict[str, Any]:
-        record = await self.get(run_id)
-        if run_id in self.tasks or run_id in self.executions:
+        # Claim this request before the first await. A caller that overlaps an
+        # admission observes the resulting state even if the attempt ends fast.
+        admission = self._resume_admissions.get(run_id)
+        if admission is not None:
+            await asyncio.shield(admission)
+            return await self.get(run_id)
+        if self._owns_attempt(run_id):
+            return await self.get(run_id)
+        admission = asyncio.get_running_loop().create_future()
+        self._resume_admissions[run_id] = admission
+        try:
+            return await self._admit_resume(run_id, executor, acknowledge=acknowledge)
+        finally:
+            self._resume_admissions.pop(run_id)
+            admission.set_result(None)
+
+    async def _admit_resume(
+        self,
+        run_id: str,
+        executor: Callable[[dict[str, Any]], Awaitable[dict[str, Any]]],
+        *,
+        acknowledge: bool,
+    ) -> dict[str, Any]:
+        async with self._launch_lock:
+            record = await self.get(run_id)
+            if self._owns_attempt(run_id):
+                return record
+            if record["status"] == "complete":
+                return record
+            if record["attempts"] >= get_settings().max_run_attempts:
+                raise ValueError(
+                    "This run reached its attempt limit. Save it and make a smaller follow-up."
+                )
+            state = record["state"]
+            if (
+                dispatched_receipt_count(state.get("execution_receipts", []))
+                >= get_settings().max_run_calls
+            ):
+                raise ValueError(
+                    "This run reached its call limit. Save it and prepare a smaller linked follow-up."
+                )
+            if state.get("retry_at", 0) > time.time():
+                raise ValueError("The provider's minimum retry wait has not elapsed.")
+            uncertain = pending_receipts(
+                state, interrupted=record["status"] in ("interrupted", "paused")
+            )
+            if uncertain and not acknowledge:
+                raise ValueError(
+                    "An earlier call may already have completed. Acknowledge possible duplicate provider work before retrying."
+                )
+            for receipt in uncertain:
+                receipt["acknowledged_from"] = receipt["status"]
+                receipt["status"] = "ambiguous_acknowledged"
+            record.update(status="queued", error="", ambiguous=False)
+            self._launching.add(run_id)
+            try:
+                await self._write_queued(record)
+                self.tasks[run_id] = asyncio.create_task(self._execute(record, executor))
+            finally:
+                self._launching.discard(run_id)
+                if run_id not in self.tasks:
+                    self.pause_pending.discard(run_id)
             return record
-        if record["status"] == "complete":
-            return record
-        if record["attempts"] >= get_settings().max_run_attempts:
-            raise ValueError(
-                "This run reached its attempt limit. Save it and make a smaller follow-up."
-            )
-        if (
-            len(record["state"].get("execution_receipts", []))
-            >= get_settings().max_run_calls
-        ):
-            raise ValueError(
-                "This run reached its call limit. Save it and prepare a smaller linked follow-up."
-            )
-        if record["state"].get("retry_at", 0) > time.time():
-            raise ValueError("The provider's minimum retry wait has not elapsed.")
-        if record["ambiguous"] and not acknowledge:
-            raise ValueError(
-                "An earlier call may have completed remotely. Acknowledge possible duplicate provider work before retrying."
-            )
-        if record["ambiguous"]:
-            for receipt in record["state"].get("execution_receipts", []):
-                if receipt.get("status") in ("in_flight", "transport_uncertain"):
-                    receipt["status"] = "ambiguous_acknowledged"
-        record["status"] = "queued"
-        await asyncio.to_thread(self.workspace.put, "run", run_id, record)
-        self.tasks[run_id] = asyncio.create_task(self._execute(record, executor))
-        return record
 
     def pause(self, run_id: str) -> None:
+        if not self._owns_attempt(run_id):
+            return
         self.pause_pending.add(run_id)
         execution = self.executions.get(run_id)
         if execution:

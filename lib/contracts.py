@@ -264,6 +264,11 @@ def validate_result(value: Any, *, legacy: bool = False) -> dict[str, Any]:
             ):
                 raise InvalidRecord("Invalid contribution failure details.")
         text(result.get("final_answer", ""), "Synthesis")
+        if "synthesis_input_sha256" in result and (
+            not isinstance(result["synthesis_input_sha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", result["synthesis_input_sha256"])
+        ):
+            raise InvalidRecord("Invalid synthesis input fingerprint.")
         for key in ("compact_ending", "synthesis_stale"):
             if key in result and type(result[key]) is not bool:
                 raise InvalidRecord(f"{key} must be true or false.")
@@ -302,7 +307,7 @@ def validate_result(value: Any, *, legacy: bool = False) -> dict[str, Any]:
         result["task_brief"] = task_brief(result["task_brief"])
     if "execution_receipts" in result and (
         not isinstance(result["execution_receipts"], list)
-        or len(result["execution_receipts"]) > 100
+        or len(result["execution_receipts"]) > 200
         or any(not isinstance(item, dict) for item in result["execution_receipts"])
     ):
         raise InvalidRecord("Execution receipts must be a bounded list of objects.")
