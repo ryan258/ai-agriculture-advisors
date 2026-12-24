@@ -3,7 +3,6 @@
 import pytest
 
 from lib.experts import get_expert, get_all_experts, expert_registry
-from lib.experts.base import Expert
 
 
 def test_all_experts_registered() -> None:

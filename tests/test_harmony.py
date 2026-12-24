@@ -11,7 +11,6 @@ import copy
 import json
 import importlib
 from types import SimpleNamespace
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import chromadb

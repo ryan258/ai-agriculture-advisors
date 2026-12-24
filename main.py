@@ -17,7 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
@@ -44,7 +44,6 @@ from lib.experts import (
     get_all_panels,
     get_panel,
 )
-from lib.experts.catalog import validate_advisor_context
 from lib.services import (
     build_executive_brief_html,
     build_executive_brief_markdown,

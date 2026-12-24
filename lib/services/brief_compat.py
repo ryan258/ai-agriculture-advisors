@@ -6,7 +6,6 @@ from datetime import datetime
 from typing import Any
 from lib.experts.response_format import extract_compact_ending
 from ._text_utils import (
-    clean_string_list as _clean_string_list,
     coerce_to_string as _coerce_to_string,
 )
 from .brief_models import BriefFinding, BriefRecommendation, BriefMetric

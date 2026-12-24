@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-import re
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from lib.experts.response_format import collect_decision_checks, extract_compact_ending
+from lib.experts.response_format import collect_decision_checks
 
 from ._text_utils import clean_string_list as _clean_string_list
-from ._text_utils import coerce_to_string as _coerce_to_string
 from .record_export import fenced
 from .brief_models import BriefDocument, BriefMetric, BriefFinding, BriefRecommendation
 from .brief_compat import (
@@ -26,39 +23,17 @@ from .brief_compat import (
     _build_recommendations_from_consensus_matrix,
     _parse_markdown_sections,
     _without_decision_check,
-    _parse_list_items,
-    _parse_markdown_table,
-    _parse_markdown_table_row,
     _parse_inline_consensus_matrix,
-    _extract_consensus_title,
     _collapse_duplicate_consensus_sections,
-    _normalize_whitespace,
-    _clean_cell_text,
-    _extract_cell_points,
-    _join_cell_points,
     _title_case_query,
-    _split_into_sentences,
-    _chunk_sentences_into_paragraphs,
-    _break_long_text_into_paragraphs,
     _extract_headline_and_body,
     _compose_executive_summary,
-    _split_labeled_text,
-    _normalize_heading_key,
-    _extract_bold_only_text,
     _dedupe_preserve_order,
     _format_timestamp,
     _extract_evidence_points,
     _extract_summary,
-    _extract_list_points,
-    _split_blocks,
-    _block_to_point,
     _clean_markdown_text,
     _clean_markdown_line,
-    _join_point_parts,
-    _remove_label_prefix,
-    _looks_like_heading,
-    _looks_like_list_line,
-    _looks_like_continuation_line,
     _first_non_empty,
     _compact_metrics,
 )

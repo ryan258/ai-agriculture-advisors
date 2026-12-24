@@ -33,7 +33,6 @@ from lib.experts.response_format import (
 )
 
 from ._text_utils import clean_string_list as _clean_string_list
-from ._text_utils import coerce_to_string as _coerce_to_string
 
 from .roundtable_state import (
     CapturedExpert,

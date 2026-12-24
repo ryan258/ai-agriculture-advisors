@@ -6,7 +6,7 @@ import json
 import re
 from typing import Any
 
-from lib.contracts import SCHEMA_VERSION, validate_result
+from lib.contracts import validate_result
 
 
 def fenced(value: Any, language: str = "text") -> str:
