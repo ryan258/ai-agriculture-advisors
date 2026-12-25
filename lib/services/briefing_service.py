@@ -237,6 +237,37 @@ def _build_query_evidence(result: dict[str, Any]) -> BriefDocument:
     )
 
 
+def _add_failures_and_collect_sources(
+    result: dict[str, Any],
+    transcript: list[dict[str, Any]],
+    limitations: list[str],
+) -> list[str]:
+    error_entries = [
+        entry for entry in transcript if str(entry.get("text", "")).startswith("Error:")
+    ]
+    if error_entries:
+        affected_speakers = _dedupe_preserve_order(
+            [
+                str(entry.get("speaker", "Advisor")).strip() or "Advisor"
+                for entry in error_entries
+            ]
+        )
+        limitations.append(
+            f"{len(error_entries)} participant contribution(s) failed during the saved roundtable."
+        )
+        limitations.append(
+            f"Affected participants: {', '.join(affected_speakers[:4])}."
+        )
+
+    return _dedupe_preserve_order(
+        [
+            str(entry.get("speaker", "")).strip()
+            for entry in transcript
+            if str(entry.get("speaker", "")).strip()
+        ]
+    ) or [str(expert) for expert in result.get("experts", []) if str(expert).strip()]
+
+
 def _build_roundtable_brief(result: dict[str, Any]) -> BriefDocument:
     transcript = result.get("transcript", [])
     structured_consensus = result.get("consensus_brief")
@@ -335,30 +366,7 @@ def _build_roundtable_brief(result: dict[str, Any]) -> BriefDocument:
     limitations = [
         "Built from a saved multi-expert roundtable consensus without re-running the discussion.",
     ]
-    error_entries = [
-        entry for entry in transcript if str(entry.get("text", "")).startswith("Error:")
-    ]
-    if error_entries:
-        affected_speakers = _dedupe_preserve_order(
-            [
-                str(entry.get("speaker", "Advisor")).strip() or "Advisor"
-                for entry in error_entries
-            ]
-        )
-        limitations.append(
-            f"{len(error_entries)} participant contribution(s) failed during the saved roundtable."
-        )
-        limitations.append(
-            f"Affected participants: {', '.join(affected_speakers[:4])}."
-        )
-
-    sources = _dedupe_preserve_order(
-        [
-            str(entry.get("speaker", "")).strip()
-            for entry in transcript
-            if str(entry.get("speaker", "")).strip()
-        ]
-    ) or [str(expert) for expert in result.get("experts", []) if str(expert).strip()]
+    sources = _add_failures_and_collect_sources(result, transcript, limitations)
 
     headline, remainder_paragraphs = _extract_headline_and_body(governing_insight)
     display_insight = headline or governing_insight
@@ -458,30 +466,7 @@ def _build_roundtable_brief_from_structured(
         "Built from a saved multi-expert roundtable consensus without re-running the discussion.",
     ]
     limitations.extend(_clean_string_list(consensus_brief.get("limitations", [])))
-    error_entries = [
-        entry for entry in transcript if str(entry.get("text", "")).startswith("Error:")
-    ]
-    if error_entries:
-        affected_speakers = _dedupe_preserve_order(
-            [
-                str(entry.get("speaker", "Advisor")).strip() or "Advisor"
-                for entry in error_entries
-            ]
-        )
-        limitations.append(
-            f"{len(error_entries)} participant contribution(s) failed during the saved roundtable."
-        )
-        limitations.append(
-            f"Affected participants: {', '.join(affected_speakers[:4])}."
-        )
-
-    sources = _dedupe_preserve_order(
-        [
-            str(entry.get("speaker", "")).strip()
-            for entry in transcript
-            if str(entry.get("speaker", "")).strip()
-        ]
-    ) or [str(expert) for expert in result.get("experts", []) if str(expert).strip()]
+    sources = _add_failures_and_collect_sources(result, transcript, limitations)
 
     workflow_handoff = (
         consensus_brief

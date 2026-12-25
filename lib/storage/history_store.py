@@ -51,7 +51,6 @@ class HistoryStore:
         if not persist_path.is_absolute():
             persist_path = (PROJECT_ROOT / persist_path).resolve()
         persist_path.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.directory = persist_path
         self.workspace = WorkspaceStore(persist_path)
         self._write_lock = threading.RLock()
         self._history_cache: tuple[Any, list[dict[str, Any]]] | None = None

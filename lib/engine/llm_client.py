@@ -248,7 +248,6 @@ class LLMClient:
         *,
         schema_name: str,
         schema: dict[str, Any],
-        strict: bool = True,
         model: Optional[str] = None,
     ) -> dict[str, Any]:
         """Generate structured JSON, optionally using a task-specific model."""
@@ -271,7 +270,7 @@ class LLMClient:
                 "type": "json_schema",
                 "json_schema": {
                     "name": schema_name,
-                    "strict": strict,
+                    "strict": True,
                     "schema": schema,
                 },
             },
