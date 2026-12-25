@@ -89,5 +89,5 @@ def test_mixed_individual_failures_stay_visible_beside_a_successful_summary() ->
         advisor_context=None,
         result_summary=result_summary({"result_type": "query", "responses": responses}),
     )
-    assert '<details class="transcript-details" open>' in html
+    assert '<details class="transcript-details" data-run-disclosure="transcript" open>' in html
     assert "The provider connection failed." in html
