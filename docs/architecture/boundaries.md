@@ -1,6 +1,6 @@
 # Architecture and boundaries
 
-Current repair source: October 25, 2026; verification pending. One local Python application, one browser, one user. No separate queue service or frontend build.
+Current repair source: November 12–13, 2026 repair, Paper visual update, and cleanup; focused owner verification pending. One local Python application, one browser, one user. No separate queue service or frontend build.
 
 ```mermaid
 flowchart TD

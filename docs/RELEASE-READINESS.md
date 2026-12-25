@@ -9,6 +9,7 @@ Key improvements in this candidate:
 - **Task context isolation:** Dedicated task context draft handling (`static/js/task-context.js`) ensuring private background and excerpts are only sent when explicitly opted-in for the active input, preventing cross-question context leakage.
 - **Browser response ordering & race guards:** Guaranteed lock and unswap handling in `static/js/workspace.js` so delayed Save responses or late run polls cannot overwrite newer saved results or active views.
 - **Paper visual system & brand identity:** Clean integration of Paper visual tokens in `static/css/theme.css`, `static/css/brief.css`, brand assets in `static/brand/` and `docs/brand/`, and SVG icons with high-contrast accessibility compliance.
+- **Post-repair cleanup:** Enforced strict JSON schema mode unconditionally in `LLMClient.generate_json`, deduplicated roundtable failure/source extraction in `lib/services/briefing_service.py`, removed the dead `HistoryStore.directory` attribute and obsolete `verify_env.py` shim (superseded by `./advisors doctor`), and aligned `tests/test_result_view.py` with `data-run-disclosure="transcript"`.
 
 Targeted regressions verified:
 - Python (`pytest tests/test_harmony_routes.py tests/test_repair_runs.py`): 17 passed.

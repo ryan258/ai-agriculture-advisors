@@ -7,7 +7,7 @@ The remaining month of engineering work is implemented locally. This is one focu
 
 ## Start or return
 
-Run `./start.sh` from this checkout when the app is stopped, then open the local address it reports, normally `http://localhost:8123`. Keep the existing `.env`; do not replace it with the example. The current local app can be used without changing the saved-history directory.
+Run `./advisors start` (or the `./start.sh` compatibility launcher) from this checkout when the app is stopped, then open the local address it reports, normally `http://localhost:8123`. Keep the existing `.env`; do not replace it with the example. The current local app can be used without changing the saved-history directory.
 
 The initial screen offers **Continue saved work** and **Saved Results**. Resume remembers the last opened or newly saved result in this browser. It opens the existing result without asking advisors again. When browser storage is unavailable, use Saved Results instead.
 

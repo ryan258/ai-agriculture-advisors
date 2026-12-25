@@ -19,6 +19,13 @@ Targeted verification completed for run recovery, task context isolation, delaye
 - Refactored `main.py` working run rendering into `_render_working_run` with sanitized provider endpoint origin display (`_provider_destination`).
 - Updated HTMX Save target to `closest .roundtable-header` and `closest .responses-header`.
 - Streamlined `static/js/panels.js` and `static/js/workbench.js`, delegating task and draft management to `static/js/task-context.js`.
+- Always enforce `"strict": True` for structured JSON schemas in `LLMClient.generate_json`, extract `_add_failures_and_collect_sources` in `lib/services/briefing_service.py` to remove duplicated roundtable brief logic, and remove the unused `HistoryStore.directory` attribute in `lib/storage/history_store.py`.
+
+### Fixed
+- Aligned `tests/test_result_view.py` transcript disclosure assertion with `data-run-disclosure="transcript"` in `templates/partials/responses.html`.
+
+### Removed
+- Deleted the obsolete `verify_env.py` compatibility shim (superseded by `./advisors doctor` / `lib.operations.doctor`).
 
 ## Historical — October 25 repair and local workflow expansion (verified October 26, 2026)
 
